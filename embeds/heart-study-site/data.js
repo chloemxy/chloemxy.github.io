@@ -3,7 +3,7 @@
 const PROJECT = {
   client: 'Medical device startup',
   vendor: 'GoInvo',
-  title:  'Participant Engagement',
+  title:  'Participant Adherence',
 
   eyebrow: 'Heart Study and GoInvo project',
 
@@ -25,7 +25,7 @@ const PROJECT = {
 
   contactEmail: null,     // e.g. 'study-engagement@goinvo.com'
 
-  lastUpdated: '04.APR.2025',
+  lastUpdated: 'DD.MON.YYYY',
   updatedBy:   null,
 };
 
@@ -62,83 +62,48 @@ const TEAM = [];
 
 
 const STATS = [
-  { k: 'Engagement week', v: String(PROJECT.currentWeek), unit: '/ ' + PROJECT.totalWeeks, note: 'Recommendations and the handoff kit due week 12' },
-  { k: 'Active phase',    v: '3', note: 'Validation and Recommendations' },
-  { k: 'Deliverables delivered', v: '14', unit: '/ 16', note: 'Through the second prototype' },
+  { k: 'Engagement week', v: String(PROJECT.currentWeek), unit: '/ ' + PROJECT.totalWeeks, note: '[What is due this week]' },
+  { k: 'Active phase',    v: '3', note: '[Phase name]' },
+  { k: 'Deliverables delivered', v: '5', unit: '/ 8', note: '[Latest deliverable]' },
 ];
 
 
 const PHASES = [
-  {
-    id: 'p1', n: 1, name: 'Discovery and Research',
-    weeks: [1, 4], status: 'delivered',
-    objective: 'Understand what keeps participants going, and what makes them stop, before designing anything.',
-    activities: [
-      'Interviews with people who have taken part in at-home studies',
-      'A review of study apps and adjacent health products',
-      'Journey mapping from the kit arriving to the end of a cycle',
-    ],
-    deliverables: [1, 2, 3, 4, 5, 6],
-  },
-  {
-    id: 'p2', n: 2, name: 'Concepting and Design',
-    weeks: [4, 9], status: 'delivered',
-    objective: 'Turn the findings into concepts, then into one app a participant can click through.',
-    activities: [
-      'Two rounds of concept sketches, reviewed with the product and clinical teams',
-      'A service blueprint across the app, the devices and the study team',
-      'A clickable prototype and the plan to test it',
-    ],
-    deliverables: [7, 8, 9, 10, 11, 12],
-  },
-  {
-    id: 'p3', n: 3, name: 'Validation and Recommendations',
-    weeks: [10, 12], status: 'in-progress',
-    objective: 'Test the prototype with participants and hand over a clear direction.',
-    activities: [
-      'Usability sessions with study participants',
-      'A second prototype from what the sessions showed',
-      'Prioritized recommendations and a handoff kit',
-    ],
-    deliverables: [13, 14, 15, 16],
-  },
+  { id: 'p1', n: 1, name: '[Name]', weeks: [1, 4], status: 'delivered',
+    objective: '[What this phase sets out to learn]', activities: ['[Activity]', '[Activity]'], deliverables: [1, 2] },
+  { id: 'p2', n: 2, name: '[Name]', weeks: [4, 9], status: 'delivered',
+    objective: '[What this phase sets out to make]', activities: ['[Activity]', '[Activity]'], deliverables: [3, 4, 5] },
+  { id: 'p3', n: 3, name: '[Name]', weeks: [10, 12], status: 'in-progress',
+    objective: '[What this phase sets out to prove]', activities: ['[Activity]', '[Activity]'], deliverables: [6, 7, 8] },
 ];
 
 
 const WEEK_BLOCKS = [
-  { weeks: [1, 2],   phase: 'p1', items: [['Research plan', 1], ['Kickoff workshop', 2], ['Landscape review', 6]] },
-  { weeks: [3, 4],   phase: 'p1', items: [['Participant interviews', 3], ['Journey map', 4], ['Personas', 5]] },
-  { weeks: [5, 6],   phase: 'p2', items: [['Opportunity areas', 7], ['Concept sketches, round 1', 8]] },
-  { weeks: [7, 8],   phase: 'p2', items: [['Concept sketches, round 2', 9], ['Service blueprint', 10]] },
-  { weeks: [9, 10],  phase: 'p3', items: [['Clickable prototype', 11], ['Usability sessions', 13]] },
-  { weeks: [11, 12], phase: 'p3', items: [['Prototype v2', 14], ['Recommendations and handoff', 15]] },
+  { weeks: [1, 2],   phase: 'p1', items: [['[Activity]', 1], '[Activity]'] },
+  { weeks: [3, 4],   phase: 'p1', items: [['[Activity]', 2], '[Activity]'] },
+  { weeks: [5, 6],   phase: 'p2', items: [['[Activity]', 3], '[Activity]'] },
+  { weeks: [7, 8],   phase: 'p2', items: [['[Activity]', 4], ['[Activity]', 5]] },
+  { weeks: [9, 10],  phase: 'p3', items: [['[Activity]', 6], '[Activity]'] },
+  { weeks: [11, 12], phase: 'p3', items: [['[Activity]', 7], ['[Activity]', 8]] },
 ];
 
 
 const DELIVERABLES = [
-  { n: 1,  name: 'Research Plan and Screener',        phase: 1, status: 'delivered', due: '17.JAN.2025', note: 'Who to talk to, what to ask, how to recruit', href: null },
-  { n: 2,  name: 'Kickoff Workshop Readout',          phase: 1, status: 'delivered', due: '24.JAN.2025', note: 'Goals, constraints and open questions from the product and clinical teams', href: null },
-  { n: 3,  name: 'Participant Interviews',            phase: 1, status: 'delivered', due: '31.JAN.2025', note: 'Moderated remote sessions and their synthesis', href: null },
-  { n: 4,  name: 'Participant Journey Map',           phase: 1, status: 'delivered', due: '07.FEB.2025', note: 'From the kit arriving to the end of a cycle', href: null },
-  { n: 5,  name: 'Personas and Jobs to Be Done',      phase: 1, status: 'delivered', due: '07.FEB.2025', note: 'What different participants need from the app', href: null },
-  { n: 6,  name: 'Landscape Review',                  phase: 1, status: 'delivered', due: '31.JAN.2025', note: 'Study apps, health trackers and what they teach', href: null },
-  { n: 7,  name: 'Opportunity Areas',                 phase: 2, status: 'delivered', due: '14.FEB.2025', note: 'Where design can keep people in the study', href: null },
-  { n: 8,  name: 'Concept Sketches, Round 1',         phase: 2, status: 'delivered', due: '21.FEB.2025', note: 'Early concepts across setup, daily use and check-ins', href: null },
-  { n: 9,  name: 'Concept Sketches, Round 2',         phase: 2, status: 'delivered', due: '28.FEB.2025', note: 'Refined concepts after the first review', href: null },
-  { n: 10, name: 'Service Blueprint',                 phase: 2, status: 'delivered', due: '07.MAR.2025', note: 'The app, the devices and the study team, step by step', href: null },
-  { n: 11, name: 'Clickable Prototype',               phase: 2, status: 'delivered', due: '14.MAR.2025', note: 'One app across a participant\'s first 90 days', href: null },
-  { n: 12, name: 'Usability Test Plan and Prototype', phase: 2, status: 'delivered', due: '14.MAR.2025', note: 'The plan, and the prototype participants tried', href: 'prototype.html', cta: 'View deliverable' },
-  { n: 13, name: 'Usability Test Findings',           phase: 3, status: 'delivered', due: '21.MAR.2025', note: 'What worked, what didn\'t, and what to change', href: null },
-  { n: 14, name: 'Prototype v2',                      phase: 3, status: 'delivered', due: '28.MAR.2025', note: 'The prototype after the usability sessions', href: null },
-  { n: 15, name: 'Design Recommendations',            phase: 3, status: 'in-progress', due: '04.APR.2025', note: 'Prioritized, with the evidence behind each', href: null },
-  { n: 16, name: 'Handoff Kit',                       phase: 3, status: null, due: '04.APR.2025', note: 'Specs and flows for the build team', href: null },
+  { n: 1, name: '[Deliverable name]', phase: 1, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 2, name: '[Deliverable name]', phase: 1, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 3, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 4, name: 'Usability Test Plan and Prototype', phase: 2, status: 'delivered', due: 'DD.MON.YYYY', note: 'The one deliverable that opens here: the prototype', href: 'prototype.html', cta: 'View deliverable' },
+  { n: 5, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 6, name: '[Deliverable name]', phase: 3, status: 'in-progress', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 7, name: '[Deliverable name]', phase: 3, status: null,          due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 8, name: '[Deliverable name]', phase: 3, status: null,          due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
 ];
 
 
 const RESOURCES = [
-  { name: 'Interview prototype',
-    note: 'The white-labelled heart study app, prototype v05',
-    href: 'prototype.html' },
+  { name: '[Client-provided resource]',
+    note: 'Client-provided resources go here: brand guides, data, past research',
+    href: null },
 ];
 
 

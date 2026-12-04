@@ -11,9 +11,15 @@
 (function () {
   /* the one prototype this framework keeps: the white-labelled interview app */
   var CONCEPTS = [
-    ['prototype.html', 'Interview prototype'],
+    [null, 'Prototype v01'],
+    [null, 'Prototype v02'],
+    [null, 'Prototype v03'],
+    [null, 'Prototype v04'],
+    [null, 'Prototype v05'],
+    [null, 'Prototype v06'],
+    [null, 'Interview prototype'],
   ];
-  var CONCEPTS_MAIN = CONCEPTS[0][0];
+  var CONCEPTS_MAIN = '#';
 
   /* Interview rounds. Each person is [slug, name]; their notes live in
      interviews.js (R1) and interviews-r2.js (R2), with the same slugs. */
@@ -88,10 +94,10 @@
     interviews.push('<div class="topnav__col">' + col.join('') + '</div>');
   });
 
-  var concepts = CONCEPTS.map(function (c) { return link(c[0], esc(c[1])); });
+  var concepts = CONCEPTS.map(function (c) { return c[0] ? link(c[0], esc(c[1])) : '<span class="topnav__dl is-soon" aria-disabled="true">' + esc(c[1]) + '</span>'; });
 
   nav.innerHTML = sections +
-    
+    dd('#', 'Interviews', ROUNDS.map(function (r) { return '<div class="topnav__col">' + '<span class="topnav__round is-soon" aria-disabled="true">' + esc(r.name) + '</span>' + r.people.map(function (p) { return '<span class="topnav__sub is-soon" aria-disabled="true">[' + esc(p[1]) + ' notes]</span>'; }).join('') + '</div>'; }), false, 'topnav__menu--cols') +
     dd(CONCEPTS_MAIN, 'Prototype', concepts, CONCEPTS.some(function (c) { return c[0] === page; })) +
     (own.length ? dd(ownLinks[0].getAttribute('href'), 'This page', own) : '');
 
