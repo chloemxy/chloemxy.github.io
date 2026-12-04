@@ -61,7 +61,7 @@
     '.lp-footer .footer-social-btn:hover{background:rgba(255,255,255,0.18);color:var(--white);transform:translateY(-1px)}'
   ].join('');
 
-  var BRAND_LOGO_SVG = '<svg width="26" height="27" viewBox="0 0 37 39" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18.5" cy="19.5" r="14" fill="none" stroke="#006778" stroke-width="6"/></svg>';
+  var BRAND_LOGO_SVG = '';
 
   function buildHTML() {
     return ''

@@ -70,7 +70,7 @@
     '}'
   ].join('');
 
-  var LOGO_SVG = '<svg width="23" height="24" viewBox="0 0 37 39" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18.5" cy="19.5" r="14" fill="none" stroke="#006778" stroke-width="6"/></svg>';
+  var LOGO_SVG = '';
 
   var CHEV_SVG = '<svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>';
 

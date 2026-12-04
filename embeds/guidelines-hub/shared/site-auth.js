@@ -48,13 +48,9 @@
 
   /* ── Shared G-logo SVG (used in both modals) ── */
   var G_LOGO_SVG =
-    '<svg width="36.7" height="38.3" viewBox="0 0 37 39" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-    + '<circle cx="18.5" cy="19.5" r="14" fill="none" stroke="#006778" stroke-width="6"/>'
-    + '</svg>';
+    '';
   var G_LOGO_SMALL_SVG =
-    '<svg width="20" height="21" viewBox="0 0 37 39" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-    + '<circle cx="18.5" cy="19.5" r="14" fill="none" stroke="#006778" stroke-width="6"/>'
-    + '</svg>';
+    '';
 
   var CSS = [
     /* ─── Login modal ─── */
