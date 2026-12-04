@@ -10,8 +10,8 @@
 // content.js for the options each one takes.
 
 import * as THREE from 'three';
-import { paintTarot, paintTarotBack, paintRune } from './paint.js?v=20261204005827';
-import { builders as portfolio, sounds as portfolioSounds } from './portfolio.js?v=20261204005827';
+import { paintTarot, paintTarotBack, paintRune } from './paint.js?v=20261204011444';
+import { builders as portfolio, sounds as portfolioSounds } from './portfolio.js?v=20261204011444';
 
 export const SCALE = 1.35;
 const TAU = Math.PI * 2;
