@@ -157,6 +157,22 @@ function initBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
       if (c.href === page) a.setAttribute('aria-current', 'page');
       row.appendChild(a);
     });
+    // its own strip above the hero, so it can stay under the top bar the whole
+    // way down the page (Chloe, 4 Dec 2026); inside the hero it would scroll away with it
+    const hero = anchor.closest('section');
+    if (hero && hero.parentNode === document.body) {
+      const strip = document.createElement('div');
+      strip.className = 'case-switch-bar';
+      strip.appendChild(row);
+      document.body.insertBefore(strip, hero);
+      // its height, so jumps and #links land below it as well as the top bar
+      const setH = () => document.documentElement.style.setProperty('--switch-h', strip.offsetHeight + 'px');
+      setH(); addEventListener('resize', setH);
+      const mark = () => strip.classList.toggle('is-stuck', strip.getBoundingClientRect().top <= parseFloat(getComputedStyle(strip).top) + 0.5);
+      addEventListener('scroll', mark, { passive: true });
+      mark();
+      return;
+    }
     anchor.parentNode.insertBefore(row, anchor);
     return;
   }
@@ -204,7 +220,8 @@ function initProgressLine(items) {
     btn.addEventListener('blur', hide);
     btn.addEventListener('click', () => {
       const target = it.el.querySelector('.sec-head') || it.el;
-      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 64;
+      const css = getComputedStyle(document.documentElement);
+      const bar = (parseFloat(css.getPropertyValue('--bar-h')) || 64) + (parseFloat(css.getPropertyValue('--switch-h')) || 0);  // and the case-study switcher stuck under it
       scrollTo({ top: target.getBoundingClientRect().top + scrollY - bar - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     hits.appendChild(btn);
