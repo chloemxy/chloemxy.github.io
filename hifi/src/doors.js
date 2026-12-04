@@ -18,7 +18,7 @@
 // portfolio); each pane takes its part of it. assets/doors/order.png gives
 // each piece of glass its moment for the password page's loading.
 import * as THREE from 'three';
-import { Kit } from './cabinet.js?v=20261203191130';
+import { Kit } from './cabinet.js?v=20261203193717';
 
 // the picture's layout, in its own pixels at 1920 x 799 (the texture is 2x)
 const PIC = { w: 1920, h: 799, top: 14, bottom: 785 };
@@ -126,6 +126,41 @@ function leaf(glass, wood, brass, pull) {
   return g;
 }
 
+// Soft painted shade, to give the doors their depth: a flat strip, darkest
+// along one edge (`from`: the side it's cast from) and gone at the other
+const fades = {};
+function fade(from, curve = 2) {
+  const key = from + curve;
+  if (fades[key]) return fades[key];
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const [x0, y0, x1, y1] = { top: [0, 0, 0, 128], bottom: [0, 128, 0, 0], left: [0, 0, 128, 0], right: [128, 0, 0, 0] }[from];
+  const gr = g.createLinearGradient(x0, y0, x1, y1);
+  for (let i = 0; i <= 8; i++) { const v = Math.round(255 * (1 - i / 8) ** curve); gr.addColorStop(i / 8, `rgb(${v},${v},${v})`); }
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return (fades[key] = new THREE.CanvasTexture(c));
+}
+function shade(from, w, h, strength, curve) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ color: '#241204', alphaMap: fade(from, curve), transparent: true, opacity: strength, depthWrite: false }));
+  m.renderOrder = 2;
+  // paint only: left out of the passes that redraw the scene with their own
+  // material (ambient occlusion), which took these strips for solid surfaces
+  // and speckled their edges
+  m.onBeforeRender = (r, sc, cam, geo, mat) => geo.setDrawRange(0, mat === m.material ? Infinity : 0);
+  return m;
+}
+// on a leaf: the head beam's shade over its top, the glass set into its frame
+// (shaded along the top and left), and a little dark where it meets the floor
+function dress(l) {
+  const w = l.userData.w, H = l.userData.h, gw = w - 2 * STILE, front = DEPTH / 2 + 0.012;
+  const put = (m, x, y, z) => { m.position.set(x, y, z); l.add(m); };
+  put(shade('top', w, 0.22, 0.62), 0, H - 0.11, front);
+  put(shade('top', gw, 0.085, 0.55), 0, KICK + GLASS_H - 0.0425, 0.004);
+  put(shade('left', 0.045, GLASS_H, 0.46), -gw / 2 + 0.0225, KICK + GLASS_H / 2, 0.0045);
+  put(shade('bottom', w, 0.15, 0.3), 0, 0.075, front);
+}
+
 // mats: the scene's materials (mats.wall is the shelf wall's plywood)
 export function glassDoors(scene, mats, { centre = -0.265, z = 0.36, loaded } = {}) {
   const loader = new THREE.TextureLoader();
@@ -201,6 +236,12 @@ void main() {`)
     if (side < 0) { l.position.set(lx - l.userData.w / 2, 0, z); left.add(l); lx -= l.userData.w; }
     else { l.position.set(rx + l.userData.w / 2, 0, z); right.add(l); rx += l.userData.w; }
   }
+  for (const side of [left, right]) side.children.forEach(dress);
+  // the middle leaf sits back: the ones in front shade its two edges
+  const set = (m, x) => { m.position.set(x, H0() / 2, DEPTH / 2 + 0.013); leaves[1].add(m); };
+  const H0 = () => leaves[1].userData.h;
+  set(shade('left', 0.11, H0(), 0.55), -widths[1] / 2 + 0.055);
+  set(shade('right', 0.06, H0(), 0.4), widths[1] / 2 - 0.03);
   // the head beam over it all, and a brass track along the floor
   const H = leaves[0].userData.h, beamW = rx - lx + 0.4;
   // (it casts no shadow: the sun comes in high, and would shade the whole front)
@@ -208,18 +249,28 @@ void main() {`)
   hk.beam(V(cx - beamW / 2, H + 0.25, z - 0.02), V(cx + beamW / 2, H + 0.25, z - 0.02), 0.5, 0.1, wood, V(0, 1, 0));
   const beam = hk.build('door-head'); beam.traverse((o) => { o.castShadow = false; }); head.add(beam);
   const track = box(beamW, 0.012, 0.09, brass); track.position.set(cx, 0.006, z - 0.02); track.castShadow = false; root.add(track);
+  // the doors' shade on the carpet before them, deepest right at their foot
+  const foot = new THREE.Group();
+  for (const [depth, strength, curve] of [[1.05, 0.5, 1.2], [0.24, 0.55, 2]]) {
+    const m = shade('top', beamW, depth, strength, curve);
+    m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.016 + (0.24 / depth) * 0.001, z + DEPTH / 2 + depth / 2);
+    foot.add(m);
+  }
+  root.add(foot);
   scene.add(root);
 
   // opening: by the clock, not by frames, so a slow frame never makes it
   // stutter or race; a long, soft ease in and out. The middle leaf slides
   // behind the left one first, then the two sides glide apart.
-  let t0 = -1, dur = 3.4;
+  let t0 = -1, dur = 3.4, gone = 0;   // gone: how far the sides have slid, 0..1
   const ease = (k) => 0.5 - 0.5 * Math.cos(Math.PI * k);           // sine in-out
   const middle = leaves[1], middleX = middle.position.x;
   return {
     root, map, order, glassMat,
     setFill(p) { fill.value = p; },
     get opening() { return t0 >= 0; },
+    // the leaves are out past the middle of the wall: nothing there to hit now
+    get clear() { return gone >= 0.6; },
     open(seconds = 3.4) { dur = seconds; t0 = performance.now(); },
     // returns true once fully open (and gone from the scene)
     update() {
@@ -227,6 +278,9 @@ void main() {`)
       const k = Math.min(1, (performance.now() - t0) / 1000 / dur);
       middle.position.x = middleX - ease(Math.min(1, k / 0.45)) * widths[1];
       const kk = ease(Math.max(0, (k - 0.15) / 0.85));
+      gone = kk;
+      const lift = Math.max(0, 1 - k / 0.5);                      // the shade on the carpet goes with them
+      foot.children.forEach((m, i) => { m.material.opacity = [0.5, 0.55][i] * lift; });
       left.position.x = -kk * 3.8;
       right.position.x = kk * 3.2;
       head.position.y = kk * 0.9;

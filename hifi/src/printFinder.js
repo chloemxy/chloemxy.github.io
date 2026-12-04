@@ -20,13 +20,13 @@
 // it keeps the box, the history and the All work list, and adds the picking.
 
 import * as THREE from 'three';
-import { Kit } from './cabinet.js?v=20261203191130';
-import { BinReader } from './binReader.js?v=20261203191130';
-import { tween } from './anim.js?v=20261203191130';
-import { sound } from './sound.js?v=20261203191130';
-import { CONFIG } from './config.js?v=20261203191130';
-import { breathe } from './loader.js?v=20261203191130';
-import { labelHandle, loadLabelFont } from './drawerLabel.js?v=20261203191130';
+import { Kit } from './cabinet.js?v=20261203193717';
+import { BinReader } from './binReader.js?v=20261203193717';
+import { tween } from './anim.js?v=20261203193717';
+import { sound } from './sound.js?v=20261203193717';
+import { CONFIG } from './config.js?v=20261203193717';
+import { breathe } from './loader.js?v=20261203193717';
+import { labelHandle, loadLabelFont } from './drawerLabel.js?v=20261203193717';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PH = 1.22, PW = PH * 0.696, F = 0.026;   // a poster, and its frame's width
@@ -867,6 +867,15 @@ export class PrintReader extends BinReader {
     } else blurb.hidden = false;
   }
 
+  // behind shut doors (main.js): the frames wait set a little back and turned
+  // less far, so no corner reaches the glass, and swing out once it has gone
+  setShut(shut, snap = false) {
+    if (shut === !!this.shut) return;
+    this.shut = shut;
+    this.layout();
+    if (snap) for (const p of this.bins) { p.group.position.copy(p.goal); p.group.rotation.y = p.goalRot; }
+  }
+
   // where every poster goes. The frames turn on the rail: at rest they stand
   // turned toward the middle, like louvres; picked, that one turns to face you
   // and the others turn away into a stack either side of it (the ones before
@@ -887,6 +896,13 @@ export class PrintReader extends BinReader {
       const base = this.bins.map((p, i) => ({ x: x0 + i * span / Math.max(1, n - 1), z: z(i), r: (i < (n - 1) / 2 ? 1 : -1) * TURN }));
       // pointed at, a frame turns nearly face-on for a clear look; the others stay
       // where they are unless it would touch them
+      if (this.shut) {
+        // (the two turned toward each other in the middle keep their backs apart)
+        const R = 0.84, Z = -0.07, L = PW / 2 + F, need = 2 * L * Math.cos(R) + 0.035, m = Math.ceil((n - 1) / 2);
+        const push = Math.max(0, need - span / Math.max(1, n - 1)) / 2;
+        this.bins.forEach((p, i) => set(p, { x: base[i].x + (i < m ? -push : push), z: Z - i * 0.002, r: Math.sign(base[i].r) * R }));
+        return;
+      }
       const to = hov ? this.nudge(base, hov.index, (c, dx, look) => ({ x: c.x + dx, z: c.z + 0.04, r: Math.sign(c.r) * look }), [0.3, 0.45, 0.6, 0.75, 0.9]) : base;
       this.bins.forEach((p, i) => set(p, to[i]));
       return;
