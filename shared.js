@@ -114,11 +114,11 @@ function initSubNav({ href, back } = {}) { initBar({ home: href }); initBackLink
 
 /* ══════════════════════════════════
    BACK LINK
-   "← All work" as the first line of every sub page, above the eyebrow or
+   "← Home" as the first line of every sub page, above the eyebrow or
    the title. Coming from this site it steps back, so the visitor lands where
    they were (filter and scroll kept); from a shared link it goes to the work.
 ══════════════════════════════════ */
-function initBackLink({ label = 'All work', href = 'index.html#work' } = {}) {
+function initBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
   try { if (window.self !== window.top) return; } catch (e) { return; }
   const title = document.querySelector('h1');
   if (!title) return;
@@ -132,7 +132,13 @@ function initBackLink({ label = 'All work', href = 'index.html#work' } = {}) {
   link.querySelector('span').textContent = label;
   link.addEventListener('click', e => {
     let fromHere = false;
-    try { fromHere = document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
+    // only a step back to the home page itself (keeps filter and scroll);
+    // after another case study it goes home to the work section (Chloe, 4 Dec 2026)
+    try {
+      const ref = document.referrer && new URL(document.referrer);
+      const refPage = ref && ref.pathname.split('/').pop();
+      fromHere = ref && ref.origin === location.origin && (!refPage || refPage === 'index.html');
+    } catch (err) {}
     if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
   });
   // On a case study, the back link leads a row of every visible case study,

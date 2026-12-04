@@ -12,7 +12,7 @@ const PROJECT = {
 
   currentWeek: 12,
   totalWeeks:  12,
-  startDate:   '2025-01-13',   // Monday of week 1; drives the dates on the week ruler
+  startDate:   '2026-08-31',   // Monday of week 1; drives the dates on the week ruler
 
   scheduleIsDraft: false,
 
@@ -25,7 +25,7 @@ const PROJECT = {
 
   contactEmail: null,     // e.g. 'study-engagement@goinvo.com'
 
-  lastUpdated: 'DD.MON.YYYY',
+  lastUpdated: '13.NOV.2026',
   updatedBy:   null,
 };
 
@@ -92,7 +92,7 @@ const DELIVERABLES = [
   { n: 1, name: '[Deliverable name]', phase: 1, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 2, name: '[Deliverable name]', phase: 1, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 3, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
-  { n: 4, name: 'Usability Test Plan and Prototype', phase: 2, status: 'delivered', due: 'DD.MON.YYYY', note: 'The one deliverable that opens here: the prototype', href: 'prototype.html', cta: 'View deliverable' },
+  { n: 4, name: 'Usability Test Plan and Prototype', phase: 2, status: 'delivered', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 5, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 6, name: '[Deliverable name]', phase: 3, status: 'in-progress', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 7, name: '[Deliverable name]', phase: 3, status: null,          due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },

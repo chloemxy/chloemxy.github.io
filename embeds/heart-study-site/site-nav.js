@@ -17,7 +17,6 @@
     [null, 'Prototype v04'],
     [null, 'Prototype v05'],
     [null, 'Prototype v06'],
-    [null, 'Interview prototype'],
   ];
   var CONCEPTS_MAIN = '#';
 
@@ -97,7 +96,7 @@
   var concepts = CONCEPTS.map(function (c) { return c[0] ? link(c[0], esc(c[1])) : '<span class="topnav__dl is-soon" aria-disabled="true">' + esc(c[1]) + '</span>'; });
 
   nav.innerHTML = sections +
-    dd('#', 'Interviews', ROUNDS.map(function (r) { return '<div class="topnav__col">' + '<span class="topnav__round is-soon" aria-disabled="true">' + esc(r.name) + '</span>' + r.people.map(function (p) { return '<span class="topnav__sub is-soon" aria-disabled="true">[' + esc(p[1]) + ' notes]</span>'; }).join('') + '</div>'; }), false, 'topnav__menu--cols') +
+    dd('#', 'Interviews', ROUNDS.map(function (r) { return '<div class="topnav__col">' + '<span class="topnav__round is-soon" aria-disabled="true">' + esc(r.name) + '</span>' + r.people.map(function (p) { return '<span class="topnav__dl is-soon" aria-disabled="true">[' + esc(p[1]) + ' notes]</span>'; }).join('') + '</div>'; }), false, 'topnav__menu--cols') +
     dd(CONCEPTS_MAIN, 'Prototype', concepts, CONCEPTS.some(function (c) { return c[0] === page; })) +
     (own.length ? dd(ownLinks[0].getAttribute('href'), 'This page', own) : '');
 
