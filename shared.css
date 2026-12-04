@@ -1,0 +1,246 @@
+/*
+ * shared.css — Portfolio Global Components
+ * ─────────────────────────────────────────
+ * Edit here → changes apply to every page that links this file.
+ * Covers: menu panel, scroll progress, sidenav, footer, reveal, page transitions.
+ * Colours and motion come from tokens.css; the top bar lives in bar.css.
+ * Page-specific styles (hero, sections, etc.) stay in each page's <style>.
+ */
+
+/* Pages start below the fixed top bar (bar.css) */
+body.has-bar { padding-top: var(--bar-h); }
+
+/* "← All work": first line of every sub page (shared.js initBackLink) */
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 24px;
+  font: var(--type-meta); letter-spacing: var(--track-meta); text-transform: uppercase;
+  color: var(--c-accent); text-decoration: none;
+}
+.back-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.back-link:hover svg { transform: translateX(-3px); }
+.back-link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+/* On case studies: "← All work", then every case study, the one on screen underlined */
+.case-switch {
+  display: flex; align-items: center; gap: var(--s-6); margin-bottom: 24px;
+  font: var(--type-meta); letter-spacing: var(--track-meta); text-transform: uppercase;
+  white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.case-switch::-webkit-scrollbar { display: none; }
+.case-switch > a { flex: none; }  /* nothing squeezed (the arrow kept) on a phone; the row scrolls sideways instead */
+.case-switch .back-link { margin: 0; padding-right: var(--s-6); border-right: 1px solid var(--c-line-2); }
+.case-switch a:not(.back-link) { color: var(--c-ink-3); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; transition: color 0.2s ease; }
+.case-switch a:not(.back-link):hover { color: var(--c-night); }
+.case-switch a[aria-current="page"] { color: var(--c-night); border-bottom-color: var(--c-accent); }
+.case-switch a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+@media (max-width: 640px) { .case-switch { gap: var(--s-5); } .case-switch .back-link { padding-right: var(--s-5); } }
+
+/* ══════════════════════════════════
+   PAGE BACKGROUND
+   The hi-fi wall's warm plaster behind every lo-fi page: a faint grain,
+   soft mottling, and low sun coming in from the upper left, as in the
+   3D scene. Fixed behind the page; dark sections cover it.
+══════════════════════════════════ */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 60% at 8% 0%, rgba(255, 224, 176, 0.55), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 92% 100%, rgba(150, 112, 70, 0.10), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.22  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0.16 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+html:has(body.has-bar) { scroll-padding-top: var(--bar-h); }   /* #about etc. land below it */
+
+/* (the menu panel's styles live in bar.css, with the bar, so hi-fi has them too) */
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media (max-width: 640px) {
+  footer { padding: 32px 24px; }
+}
+/* No side nav on any page (Chloe, 2 Dec 2026; see the site rules page). The markup stays harmless. */
+.sidenav, .sn-tip { display: none !important; }
+/* ...and in its place, a thin progress line on the right edge (initProgressLine):
+   a 400px line, centred in the window under the top bar (on a shorter window it
+   shrinks to fit, 24px clear of the top bar and the bottom edge) */
+.scroll-line{position:fixed;right:16px;top:calc((100% + var(--bar-h)) / 2);height:min(400px, calc(100vh - var(--bar-h) - 48px));transform:translateY(-50%);width:3px;z-index:40}
+/* one smooth gradient: a faded track, the read part filled in colour, and the hovered
+   section's stretch brightened; the stretches themselves are unseen buttons */
+.scroll-line__track,.scroll-line__glow,.scroll-line__fill,.scroll-line__hits{position:absolute;inset:0;border-radius:2px}
+.scroll-line__track,.scroll-line__glow,.scroll-line__fill{background:var(--grad);pointer-events:none}
+.scroll-line__track{opacity:0.22}
+.scroll-line__glow{opacity:0;transition:opacity 0.15s ease}
+.scroll-line__glow.is-on{opacity:0.7}
+.scroll-line__fill{clip-path:inset(0 0 calc((1 - var(--p, 0)) * 100%) 0);transition:clip-path 0.12s linear}
+.scroll-line__hits{display:flex;flex-direction:column}
+.scroll-line__hits button{flex:1 1 0;min-height:4px;position:relative;margin:0;padding:0;border:0;background:none;cursor:var(--cursor-point, pointer)}
+.scroll-line__hits button::before{content:"";position:absolute;inset:-1px -10px}  /* a wider target than the 3px line */
+.scroll-line__hits button:focus-visible{outline:2px solid var(--c-accent);outline-offset:4px}
+/* the hovered section's name, beside the line; for reading only, never clickable */
+.scroll-line__tip{position:absolute;right:20px;transform:translateY(-50%);padding:4px 12px;border-radius:999px;background:var(--c-night);color:#fff;font:var(--type-meta);letter-spacing:var(--track-meta);text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.15s ease}
+.scroll-line__tip.is-on{opacity:1}
+@media (max-width: 600px){.scroll-line{display:none}}
+
+/* Case study point lists: one short line per row, no markers */
+.prose ul.bullets{list-style:none;margin:0 0 20px;padding:0}
+.prose ul.bullets:last-child{margin-bottom:0}
+.prose ul.bullets li{margin-bottom:12px}
+.prose ul.bullets li:last-child{margin-bottom:0}
+
+/* 30-second read (initSkim): the switch under the hero, and the folded page */
+.skim-switch{display:inline-flex;align-items:center;gap:4px;margin:0 0 48px;padding:4px;border-radius:999px;background:rgba(22,20,18,0.06)}
+.skim-switch__k{padding:0 12px 0 12px;font:var(--type-meta);letter-spacing:var(--track-meta);text-transform:uppercase;color:var(--c-ink-3)}
+.skim-switch button{padding:0 16px;border:0;border-radius:999px;background:none;color:var(--c-ink-2);font:500 14px/1 var(--f-text);cursor:pointer;transition:background 0.2s ease,color 0.2s ease;height:var(--h-ctl)}
+.skim-switch button[aria-pressed="true"]{background:var(--c-night);color:#fff}
+body.skim section:not(#hero):not(#upnext) :is(.prose, figure, .pick, .whatifs, .dates, .component-block, .outcome-grid){display:none}
+body.skim section:not(#hero):not(#upnext){padding:48px 0}
+body.skim section:not(#hero):not(#upnext) .sec-head{margin-bottom:0}
+body.skim section:not(#hero):not(#upnext) :is(.pull, .reflect-note){margin-bottom:0}
+
+/* Case study tags: what the case study shows, matched to job posts. Each
+   opens the homepage filtered to that tag */
+.case-tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0 -13px;padding:0} /* pulled left by padding + border: the tag text lines up with the title, the outlines hang just outside, level with the role pill */
+.case-tags a{display:inline-block;font:var(--type-meta);letter-spacing:var(--track-meta);text-transform:uppercase;padding:8px 12px;border-radius:999px;border:1px solid var(--c-line-2);color:var(--c-ink-2);transition:border-color 0.2s ease,color 0.2s ease}
+.case-tags a:hover{border-color:var(--c-night);color:var(--c-night)}
+
+/* Slides: the case-study section layouts. "Slide mode" (every section fills one
+   screen and the page snaps to it) is off for now (Chloe, 3 Dec 2026): sections
+   take their own height, 64px above and below. A page opts into the layouts with
+   <body class="slides"> and a layout class on each section:
+     .slide--split  headline and bullets left, one visual right (.slide-vis)
+     .slide--stack  headline left, bullets right, a wide visual below
+     .slide--text   headline and bullets left, one big number right (.slide-stat)
+     .slide--cards  headline and intro, then the .slide-cards row
+     .slide--note   one column: headline, then the callout
+   Layout rules (see the case-study skill): text starts either at the left
+   edge or at the second column; headlines one line if they fit, two at most */
+html.slide-scroll{scroll-behavior:auto!important}
+body.slides section.slide{display:flex;align-items:center;padding:64px 0;scroll-margin-top:var(--bar-h)}
+body.slides section.slide > .container{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:64px;row-gap:32px;align-items:start}
+body.slides .slide .sec-head{display:block;margin:0}
+body.slides .slide .sec-num{margin-bottom:16px}
+body.slides .slide .prose{margin:0}
+body.slides .slide .slide-vis{margin:0}
+body.slides .slide .slide-vis img{max-height:58svh;width:auto!important;max-width:100%}
+body.slides .slide:has(.outcome-grid) .slide-vis img{max-height:40svh}
+body.slides section.slide--split > .container{grid-template-areas:"head vis" "text vis";grid-template-rows:auto 1fr}
+body.slides .slide--split .sec-head{grid-area:head}
+body.slides .slide--split .prose{grid-area:text}
+body.slides .slide--split .slide-vis{grid-area:vis;align-self:center}
+body.slides .slide--split .outcome-grid{grid-column:1/-1;grid-row:3;margin:0}
+body.slides section.slide--split:has(.reflect-note) > .container{grid-template-areas:"head vis" "text vis" "note vis";grid-template-rows:auto auto 1fr}
+body.slides .slide--split .reflect-note{grid-area:note;align-self:start;margin:0}
+body.slides section.slide--stack > .container{grid-template-areas:"head text" "vis vis";align-items:start}
+body.slides .slide--stack .sec-head{grid-area:head}
+body.slides .slide--stack .prose{grid-area:text}
+body.slides .slide--stack .slide-vis{grid-area:vis}
+body.slides section.slide--text > .container{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"head stat" "text stat";grid-template-rows:auto 1fr}
+body.slides .slide--text .sec-head{grid-area:head}
+body.slides .slide--text .prose{grid-area:text}
+/* Layout A, words: with no big number, a words section is headline left, text
+   right (the same columns as .slide--stack), so text always starts on one of
+   two edges: the page's left edge, or this second column */
+@media(min-width:961px){  /* phones and tablets keep one column, every text on the left edge */
+  body.slides section.slide--text:not(:has(.slide-stat)) > .container{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"head text";grid-template-rows:auto}
+  body.slides .slide--text:not(:has(.slide-stat)) .container > :is(.pull,.reflect-note){grid-column:2;margin:0}
+}
+/* Layout D, statement: one column, kept to reading width */
+body.slides .slide--note .prose{max-width:720px}
+.slide-stat{grid-area:stat;align-self:center;display:flex;flex-direction:column;gap:12px;padding-left:40px;border-left:2px solid var(--c-accent)}
+.slide-stat b{font:var(--type-display);letter-spacing:var(--track-display);color:var(--c-accent)}
+.slide-stat span{font:var(--type-lead);letter-spacing:var(--track-lead);color:var(--c-ink-2);max-width:22ch}
+body.slides section.slide--cards > .container,
+body.slides section.slide--note > .container{grid-template-columns:minmax(0,1fr)}
+.slide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.slide-cards .component-block{margin:0;padding:24px;border-radius:var(--r-md);background:rgba(22,20,18,0.04)}
+body.slides .slide--cards .divider{display:none}
+/* .slide--diagram: one wide interactive picture fills the slide; the headline sits in its empty top-right corner */
+body.slides section.slide--diagram{padding:0}
+body.slides section.slide--diagram > .container{display:block;position:relative;max-width:none;padding:0}
+body.slides .slide--diagram .sec-head{position:absolute;top:40px;right:48px;z-index:1;text-align:right;pointer-events:none}
+.slide-diagram{display:block;width:100%;height:calc(100svh - var(--bar-h));border:0}
+body.slides.skim section.slide{min-height:0;padding:48px 0}
+@media(max-width:960px){
+  body.slides section.slide{min-height:0;padding:64px 0}
+  body.slides section.slide > .container{grid-template-columns:minmax(0,1fr);grid-template-areas:none;grid-template-rows:none;row-gap:24px}
+  body.slides .slide .sec-head,body.slides .slide .prose,body.slides .slide .slide-vis,.slide-stat{grid-area:auto}
+  /* the split layout with a note names its own areas; one column here too, so its text stays on the left edge */
+  body.slides section.slide--split:has(.reflect-note) > .container{grid-template-areas:none;grid-template-rows:none}
+  body.slides .slide--split .reflect-note{grid-area:auto}
+  .slide-stat{padding-left:24px}
+  .slide-cards{grid-template-columns:minmax(0,1fr)}
+  body.slides section.slide--diagram > .container{height:auto}
+  body.slides .slide--diagram .sec-head{position:static;text-align:left;padding:64px 24px 0}
+  .slide-diagram{height:auto;aspect-ratio:1760/1000}
+}
+
+/* ── Case-study hero (2026-12-01) ──
+   The project's name and what it shows share one row; the meta line under the
+   title is a row of labelled facts; the facts table starts level with the intro. */
+#hero .hero-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 16px; }
+#hero .hero-kicker .hero-name { font: var(--type-eyebrow); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--c-accent); }
+#hero .hero-kicker .hero-tags { font: var(--type-meta); letter-spacing: var(--track-meta); text-transform: uppercase; color: var(--c-ink-3); }
+#hero .hero-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 32px; align-items: start; }
+#hero .hero-meta .mk { display: block; font: var(--type-meta); letter-spacing: var(--track-meta); text-transform: uppercase; color: var(--c-ink-3); }
+#hero .hero-meta .mv { display: block; font: var(--type-small); letter-spacing: var(--track-small); font-weight: 600; color: var(--c-night); text-transform: none; }
+#hero .hero-sub { align-items: baseline; }
+#hero .hero-facts .row:first-child { border-top: 0; padding-top: 0; }
+/* one facts table per hero (option B, 2026-12-01): the build dates sit under the description */
+#hero .hero-copy { min-width: 0; }
+#hero .hero-built { margin: 16px 0 0; display: flex; gap: 12px; align-items: baseline; font: var(--type-small); letter-spacing: var(--track-small); font-weight: 600; color: var(--c-night); }
+#hero .hero-built span { font: var(--type-meta); letter-spacing: var(--track-meta); text-transform: uppercase; color: var(--c-ink-3); }
+/* the title carries the project's name (orange, via .hero-title em); lines are
+   balanced so no line ends on one stranded word */
+#hero .hero-title { text-wrap: balance; }
+
+/* No orphans: body text never ends on one word, and headings break into even lines.
+   Every page loads this file, so it applies site-wide (browsers without it wrap as before) */
+:where(p, li, dd, figcaption, blockquote, .o-lbl, .stat-lbl, .artifact-desc){text-wrap:pretty}
+/* Figure captions and legends: one style site-wide, sentence case, never capitalised */
+.fig-cap{margin-top:16px;font:var(--type-figure);letter-spacing:var(--track-figure);color:var(--c-ink-3)}
+.fig-legend{font:var(--type-figure);letter-spacing:var(--track-figure);color:var(--c-ink-3)}
+:where(h1, h2, h3, h4, .sec-title, .comp-title, .pull){text-wrap:balance}
+
+/* A box with text inside (an embed's header, the Key Components box) hangs 24px
+   past the column on both sides, so its text, padded 24px, lines up with the
+   headline above; captions and pictures stay on the column. Phones keep it inside */
+.box-hang{margin-left:-24px!important;margin-right:-24px!important;width:calc(100% + 48px)!important;max-width:none}
+@media(max-width:960px){.box-hang{margin-left:0!important;margin-right:0!important;width:100%!important}}
+
+/* Click to expand: screenshots open full size; Esc or a click outside closes */
+img.zoomable{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));
+  background:rgba(22,20,18,0.88);cursor:zoom-out}
+.zoom img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:var(--r-btn);cursor:default}
+.zoom:focus{outline:none}
+html.zoom-open{overflow:hidden}
+
+/* ── Two widths (Chloe, 3 Dec 2026; see the site rules page) ──
+   On a case study everything sits in one 512px column beside the headline:
+   text, notes, quotes and pictures. Only showcase pieces (live prototypes,
+   interactive artifacts, demo clips) are wider: 1232px, centred, bleeding
+   124px past the 984px content edges. Columns: 408 | 64 | 512 = 984. */
+@media(min-width:961px){
+  body.slides section.slide > .container{grid-template-columns:minmax(0,408fr) minmax(0,512fr)!important;grid-template-areas:none!important;grid-template-rows:none!important;grid-auto-flow:row dense;column-gap:64px;row-gap:32px;align-items:start}
+  body.slides section.slide > .container > *{grid-column:2!important;grid-row:auto!important;grid-area:auto / 2!important;margin-left:0;margin-right:0;max-width:none}
+  body.slides section.slide > .container > .sec-head{grid-column:1!important;grid-row:1!important;grid-area:1 / 1!important}
+  body.slides section.slide > .container > :is(.prose,.reflect-note,.pull,.slide-vis,figure,.slide-stat){width:100%}
+  body.slides section.slide > .container > :is(.reflect-note,.pull){margin:0!important}
+  /* quotes and notes hang out by their bar and padding, so their words line up with the text above */
+  body.slides section.slide > .container > .pull{margin-left:-26px!important}
+  body.slides section.slide > .container > .reflect-note{margin-left:-31px!important}
+  body.slides .slide .slide-vis img,body.slides .slide figure img{width:100%!important;max-height:none;height:auto}
+  body.slides .slide-stat{padding-left:24px}
+  /* a section with a picture: headline, text and notes stacked on the left,
+     the picture alone in the 512 column on the right, top-aligned */
+  body.slides section.slide:has(> .container > .slide-vis:not(.wide) :is(img,video)) > .container{grid-template-rows:auto auto auto 1fr!important}
+  body.slides section.slide:has(> .container > .slide-vis:not(.wide) :is(img,video)) > .container > :is(.prose,.reflect-note,.pull,.slide-stat){grid-column:1!important;grid-area:auto / 1!important}
+  body.slides section.slide:has(> .container > .slide-vis:not(.wide) :is(img,video)) > .container > .slide-vis:not(.wide){grid-column:2!important;grid-row:1 / 5!important;grid-area:1 / 2 / 5 / 3!important;align-self:start!important}
+  body.slides section.slide > .container > .slide-vis:not(.wide) > .reveal{margin-top:0!important}  /* picture's top level with the section label */
+  /* showcase: the whole row, 1232 wide and centred on the content; on a narrower
+     window the bleed shrinks so it stays on the page's 48px gutter (boxes that
+     hang 24px out by .box-hang then still clear the window) */
+  body.slides section.slide > .container > .wide{--bleed:max(0px,min(124px,(100vw - 100%) / 2 - 48px));grid-column:1 / -1!important;grid-area:auto / 1 / auto / -1!important;width:calc(100% + 2 * var(--bleed))!important;max-width:none;margin-left:calc(-1 * var(--bleed))!important;margin-right:calc(-1 * var(--bleed))!important}
+}
