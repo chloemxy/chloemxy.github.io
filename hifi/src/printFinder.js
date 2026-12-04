@@ -20,13 +20,13 @@
 // it keeps the box, the history and the All work list, and adds the picking.
 
 import * as THREE from 'three';
-import { Kit } from './cabinet.js?v=20261204004809';
-import { BinReader } from './binReader.js?v=20261204004809';
-import { tween } from './anim.js?v=20261204004809';
-import { sound } from './sound.js?v=20261204004809';
-import { CONFIG } from './config.js?v=20261204004809';
-import { breathe } from './loader.js?v=20261204004809';
-import { labelHandle, loadLabelFont } from './drawerLabel.js?v=20261204004809';
+import { Kit } from './cabinet.js?v=20261204004806';
+import { BinReader } from './binReader.js?v=20261204004806';
+import { tween } from './anim.js?v=20261204004806';
+import { sound } from './sound.js?v=20261204004806';
+import { CONFIG } from './config.js?v=20261204004806';
+import { breathe } from './loader.js?v=20261204004806';
+import { labelHandle, loadLabelFont } from './drawerLabel.js?v=20261204004806';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PH = 1.22, PW = PH * 0.696, F = 0.026;   // a poster, and its frame's width

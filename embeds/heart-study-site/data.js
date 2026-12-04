@@ -10,7 +10,7 @@ const PROJECT = {
   lede: 'A 12-week engagement to find what keeps participants engaged, and to design ' +
         'for it across enrollment, the mobile app, e-mail and onboarding.',
 
-  currentWeek: 12,
+  currentWeek: 8,
   totalWeeks:  12,
   startDate:   '2026-08-31',   // Monday of week 1; drives the dates on the week ruler
 
@@ -25,7 +25,7 @@ const PROJECT = {
 
   contactEmail: null,     // e.g. 'study-engagement@goinvo.com'
 
-  lastUpdated: '13.NOV.2026',
+  lastUpdated: '23.OCT.2026',
   updatedBy:   null,
 };
 
@@ -63,7 +63,7 @@ const TEAM = [];
 
 const STATS = [
   { k: 'Engagement week', v: String(PROJECT.currentWeek), unit: '/ ' + PROJECT.totalWeeks, note: '[What is due this week]' },
-  { k: 'Active phase',    v: '3', note: '[Phase name]' },
+  { k: 'Active phase',    v: '2', note: '[Phase name]' },
   { k: 'Deliverables delivered', v: '5', unit: '/ 8', note: '[Latest deliverable]' },
 ];
 
@@ -71,19 +71,19 @@ const STATS = [
 const PHASES = [
   { id: 'p1', n: 1, name: '[Name]', weeks: [1, 4], status: 'delivered',
     objective: '[What this phase sets out to learn]', activities: ['[Activity]', '[Activity]'], deliverables: [1, 2] },
-  { id: 'p2', n: 2, name: '[Name]', weeks: [4, 9], status: 'delivered',
-    objective: '[What this phase sets out to make]', activities: ['[Activity]', '[Activity]'], deliverables: [3, 4, 5] },
-  { id: 'p3', n: 3, name: '[Name]', weeks: [10, 12], status: 'in-progress',
-    objective: '[What this phase sets out to prove]', activities: ['[Activity]', '[Activity]'], deliverables: [6, 7, 8] },
+  { id: 'p2', n: 2, name: '[Name]', weeks: [4, 9], status: 'in-progress',
+    objective: '[What this phase sets out to make]', activities: ['[Activity]', '[Activity]'], deliverables: [3, 4, 5, 6] },
+  { id: 'p3', n: 3, name: '[Name]', weeks: [10, 12], status: 'not-started',
+    objective: '[What this phase sets out to prove]', activities: ['[Activity]', '[Activity]'], deliverables: [7, 8] },
 ];
 
 
 const WEEK_BLOCKS = [
   { weeks: [1, 2],   phase: 'p1', items: [['[Activity]', 1], '[Activity]'] },
   { weeks: [3, 4],   phase: 'p1', items: [['[Activity]', 2], '[Activity]'] },
-  { weeks: [5, 6],   phase: 'p2', items: [['[Activity]', 3], '[Activity]'] },
-  { weeks: [7, 8],   phase: 'p2', items: [['[Activity]', 4], ['[Activity]', 5]] },
-  { weeks: [9, 10],  phase: 'p3', items: [['[Activity]', 6], '[Activity]'] },
+  { weeks: [5, 6],   phase: 'p2', items: [['[Activity]', 3], ['[Activity]', 4]] },
+  { weeks: [7, 8],   phase: 'p2', items: [['[Activity]', 5], ['[Activity]', 6]] },
+  { weeks: [9, 10],  phase: 'p3', items: ['[Activity]', '[Activity]'] },
   { weeks: [11, 12], phase: 'p3', items: [['[Activity]', 7], ['[Activity]', 8]] },
 ];
 
@@ -94,7 +94,7 @@ const DELIVERABLES = [
   { n: 3, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 4, name: 'Usability Test Plan and Prototype', phase: 2, status: 'delivered', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 5, name: '[Deliverable name]', phase: 2, status: 'delivered',   due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
-  { n: 6, name: '[Deliverable name]', phase: 3, status: 'in-progress', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
+  { n: 6, name: '[Deliverable name]', phase: 2, status: 'in-progress', due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 7, name: '[Deliverable name]', phase: 3, status: null,          due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
   { n: 8, name: '[Deliverable name]', phase: 3, status: null,          due: 'DD.MON.YYYY', note: '[One line on what it is and who it is for]', href: null },
 ];
