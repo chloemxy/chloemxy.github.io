@@ -54,6 +54,18 @@
     '#pt .fg-seg span.is-on { background: #fff; color: var(--purple, #0F766E); font-weight: 600; }',
     '#pt .fg-tag { display: block; width: max-content; margin-top: 2px; padding: 1px 6px; border-radius: 99px; background: var(--lavender-soft, #E6F4F1); color: var(--purple, #0F766E); font-size: 8px; }',
     '#pt .fg-trhd { margin-bottom: 4px; }',
+    /* Impact and the example report */
+    '#pt .fg-ps__s--rule { margin: 3px 0 4px; padding: 0; height: 0; }',
+    '#pt .fg-pr[role="button"] { cursor: pointer; }',
+    '#pt .fg-pr s { display: inline-flex; align-items: center; gap: 6px; }',
+    '#pt .fg-pr.is-locked s { font-weight: 400 !important; color: var(--ink-2); }',
+    '#pt .fg-lock { display: flex; } #pt .fg-lock svg { width: 14px; height: 14px; fill: #8E8E93; }',
+    '#pt .fg-lock svg * { fill: #8E8E93 !important; }',
+    '#pt .fg-ex-scr .u-nav b { white-space: nowrap; }',
+    '#pt .fg-ex-scr .u-nav { align-items: center; }',
+    '#pt .fg-exchip { flex: none; white-space: nowrap; margin-left: auto; padding: 2px 8px; border-radius: 99px; background: var(--lavender-soft); color: var(--purple) !important; font-weight: 600 !important; }',
+    '#pt .fg-exr__t { margin: 2px 0 10px; } #pt#pt .fg-exr__t { font-size: 12px !important; font-weight: 600 !important; color: var(--ink); }',
+    '#pt .fg-exr__f { margin: 0 0 10px; } #pt .fg-exr__f b { display: block; margin-bottom: 2px; color: var(--ink); } #pt .fg-exr__f p { margin: 0; color: var(--ink-2); }',
     /* Community and Study team */
     '#pt .fg-mod { color: var(--purple) !important; font-weight: 600 !important; }',
     '#pt .fg-teamchip { margin-left: auto; white-space: nowrap; flex: none; display: inline-flex !important; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #F0F0F2; color: var(--ink) !important; cursor: pointer; }',
@@ -142,10 +154,10 @@
     '#pt .j-rps .fg-db__st { margin-top: 2px; }',
     '#pt#pt .j-rps__t > em { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }',
     /* Day 85: the impact line, and the month 3 banner over the readings */
-    '#pt .fg-impact { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 10px; color: var(--ink-2); }',
-    '#pt .fg-impact i { width: 14px; height: 14px; flex: none; display: grid; }',
-    '#pt .fg-impact svg { width: 14px; height: 14px; fill: var(--ink-2); }',
-    '#pt .fg-m3 { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px 12px 0 0; background: var(--lavender-soft, #E6F4F1); }',
+    '#pt .fg-impact { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding-left: 6px; font-size: 10px; color: var(--ink-2); }',
+    '#pt .fg-impact i { width: 16px; height: 16px; flex: none; display: grid; }',
+    '#pt .fg-impact svg { width: 16px; height: 16px; fill: var(--ink-2); }',
+    '#pt .fg-m3 { display: flex; align-items: center; gap: 8px; margin-left: -8px !important; margin-right: -8px !important; padding: 8px 10px; border-radius: 12px 12px 0 0; background: var(--lavender-soft, #E6F4F1); }',
     '#pt .fg-m3 + .j-wk { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; margin-top: 0 !important; }',
     '#pt .fg-m3 span { flex: 1; min-width: 0; }',
     '#pt .fg-m3 b { display: block; font-size: 10.5px; font-weight: 600; color: var(--purple, #0F766E); }',
@@ -607,6 +619,46 @@
   }
   try { teamScreen(); } catch (e) {}
 
+  /* 30 Impact: four receipt sections, icon rows, locked rows for the whole
+     study, and the example on its own screen (30c) */
+  var EYE = '<svg viewBox="0 0 24 24" class="u-g" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="#23635E"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>';
+  function g(n) { return { cPatch: typeof cPatch !== 'undefined' ? cPatch : '', cBp: typeof cBp !== 'undefined' ? cBp : '', cQ: typeof cQ !== 'undefined' ? cQ : '', cReport: typeof cReport !== 'undefined' ? cReport : '', lockG: typeof lockG !== 'undefined' ? lockG : '' }[n] || ''; }
+  function irow(ic, t, s, v, tap, cls) {
+    return '<div class="fg-pr' + (cls ? ' ' + cls : '') + '"' + (tap ? ' role="button" data-tap="' + tap + '"' : '') + '><i>' + ic + '</i><span><b>' + t + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</span><s>' + v + (tap ? CHEVR : '') + '</s></div>';
+  }
+  function isec(k, s, body, cl) { return '<section class="fg-ps' + (cl ? ' ' + cl : '') + '"><p class="fg-ps__k">' + k + '</p>' + (s ? '<p class="fg-ps__s">' + s + '</p>' : '<p class="fg-ps__s fg-ps__s--rule"></p>') + body + '</section>'; }
+  function impact(c) {
+    var card = c.querySelector('.j-imp__card');
+    if (!card || c.querySelector('.fg-imp')) return;
+    var st = {};
+    [].forEach.call(c.querySelectorAll('.j-sts > span'), function (s) { st[(s.querySelector('em') || {}).textContent] = (s.querySelector('b') || {}).textContent; });
+    var rep = c.querySelector('.u-rows .u-row i'), when = rep ? rep.textContent.trim() : 'Tomorrow';
+    var lock = '<em class="fg-lock">' + g('lockG') + '</em>';
+    var box = el('<div class="fg-imp">' +
+      isec('Your 90 days', '', irow(g('cPatch'), 'Patch hours', '', st['patch hours'] || '168') + irow(g('cBp'), 'Blood pressure readings', '', st['blood pressure readings'] || '90') + irow(g('cQ'), 'Questionnaires', '', st['questionnaires'] || '39'), 'fg-imp--days') +
+      isec('Your report', '', irow(g('cReport'), 'Your cycle 1 report', 'Your own results, from your own readings.', when, /ready/i.test(when) ? 'view:15D' : 'toast:Your cycle 1 report is ready ' + when.toLowerCase()), 'fg-imp--rep') +
+      isec('When the study ends', 'You’ll get these once every participant is done.', irow(lock, 'How many people took part', 'Where they live and their ages.', 'At the end', '', 'is-locked') + irow(lock, 'What the study found', 'The answers, in plain words.', 'At the end', '', 'is-locked'), 'fg-imp--end') +
+      isec('See an example', '', irow(EYE, 'What the final report looks like', 'An example. It is not your results.', '', 'view:fg-example'), 'fg-imp--ex') +
+      '</div>');
+    var hd = c.querySelector('.j-hd');
+    hd.after(box);
+    var n = box; while (n.nextElementSibling) n.nextElementSibling.remove();
+  }
+  function exampleScreen() {
+    if (typeof UI2 === 'undefined' || typeof scr2 !== 'function') return;
+    UI2['fg-example'] = scr2('<div class="u-back" data-tap="view:res.v2-4-impact">‹ Impact</div>' + nav('The final report') +
+      '<div class="fg-exr"><p class="fg-exr__t">A finished heart study, 2022 to 2024</p>' +
+      '<div class="fg-exr__f"><b>What it set out to answer</b><p>Whether a patch, a bracelet and a few minutes of readings a day can spot heart rhythm changes early.</p></div>' +
+      '<div class="fg-exr__f"><b>Who took part</b><p>860 people across Massachusetts, aged 28 to 84, a little over half of them women.</p></div>' +
+      '<div class="fg-exr__f"><b>What it found</b><p>Night readings were the most accurate. Night data was cleaner than daytime data, so patch weeks mattered most.</p></div></div>', 1, 'fg-ex-scr');
+  }
+  try { exampleScreen(); } catch (e) {}
+  function exChip(c) {
+    var nv = c.querySelector('.u-nav'); if (!nv || nv.querySelector('.fg-exchip')) return;
+    var sp = nv.querySelector(':scope > span:last-child'); if (sp && !sp.textContent.trim()) sp.remove();
+    nv.appendChild(el('<span class="fg-exchip">Example</span>'));
+  }
+
   window.ptScreen = function (id, html) {
     html = prev(id, html);
     if (typeof html !== 'string') return html;
@@ -623,6 +675,8 @@
     if (html.indexOf('j-sk__n') >= 0) html = edit(html, streak);
     if (html.indexOf('j-pts__top') >= 0) html = edit(html, points);
     if (html.indexOf('j-cm__tabs') >= 0) html = edit(html, community);
+    if (html.indexOf('j-imp__card') >= 0) html = edit(html, impact);
+    if (html.indexOf('fg-ex-scr') >= 0) html = edit(html, exChip);
     if (/^tr-/.test(base)) html = edit(html, trHead);
     if (base === 'tr-bp') html = edit(html, bpTrend);
     return html;
