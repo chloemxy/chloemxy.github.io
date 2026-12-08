@@ -2226,7 +2226,7 @@ const gGroup = `<svg viewBox="0 -960 960 960" class="u-g" aria-hidden="true"><pa
 
 function groupCard() {
   return `<div class="j-co j-co--help fg-group"><img class="j-co__av j-co__ph" src="${DANA_PHOTO}" alt="">
-    <div><b>Study group</b><em>Dana Reyes</em><em>Replies within 24 hours</em></div>${callMsg('Dana', ' j-co__msg')}</div>
+    <div><b>Study group</b><em>Dana Reyes</em><em>Replies in 24 hours</em></div>${callMsg('Dana', ' j-co__msg')}</div>
     <div class="j-cop">${callAlt()}</div>`;
 }
 const callCard = () => callOpts('the study team');
