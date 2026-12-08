@@ -453,17 +453,22 @@ function initSkim() {
    selector to choose others); the top of the page is always one.
 ══════════════════════════════════ */
 function initSlideScroll(selector = 'section[id]', { duration = 700, home = false } = {}) {
-  if (!home) return;   // (case studies keep ordinary scrolling, with the fast wheel)
-  if (!matchMedia('(min-width: 961px) and (pointer: fine)').matches) return;
+  // Case studies keep ordinary scrolling, with the fast wheel, but the arrow
+  // keys still step a section at a time (Chloe, 8 Dec 2026): up / left back,
+  // down / right on, in the same eased glide, each section's content landing
+  // 24px under the top bar and the case-study switcher.
+  const keysOnly = !home;
+  if (!keysOnly && !matchMedia('(min-width: 961px) and (pointer: fine)').matches) return;
   const root = document.documentElement;
-  root.classList.add('slide-scroll');
+  if (!keysOnly) root.classList.add('slide-scroll');
   // no bar when the page is framed inside hi-fi's case box
-  const barH = () => document.body.classList.contains('has-bar') ? parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 0 : 0;
+  const barH = () => document.body.classList.contains('has-bar') ? (parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 0) + (keysOnly ? parseFloat(getComputedStyle(root).getPropertyValue('--switch-h')) || 0 : 0) : 0;
   const view = () => innerHeight - barH();
   const stops = () => {
     const tops = Array.from(document.querySelectorAll(selector))
-      .filter(el => el.offsetParent !== null)
-      .map(el => Math.round(el.getBoundingClientRect().top + scrollY - barH()));
+      .filter(el => el.offsetParent !== null && !(keysOnly && el.id === 'hero'))   // (the hero is the top of the page)
+      .map(el => el.getBoundingClientRect().top + scrollY - barH() + (keysOnly ? Math.max(0, parseFloat(getComputedStyle(el).paddingTop) - 24) : 0))
+      .map(Math.round);
     const max = root.scrollHeight - innerHeight;
     return [...new Set([0, ...tops.filter(t => t > 0 && t < max), max])].sort((a, b) => a - b);
   };
@@ -490,6 +495,10 @@ function initSlideScroll(selector = 'section[id]', { duration = 700, home = fals
   // glide in progress is heading), or null to scroll normally
   function target(dir) {
     const s = stops(), v = view(), y = dest ?? scrollY;
+    if (keysOnly) {   // straight to the next or last section, however tall
+      const to = dir > 0 ? s.find(t => t > y + 2) : [...s].reverse().find(t => t < y - 2);
+      return to === undefined ? null : to;
+    }
     if (dir > 0) {
       const next = s.find(t => t > y + 2);
       if (next === undefined) return null;
@@ -544,7 +553,7 @@ function initSlideScroll(selector = 'section[id]', { duration = 700, home = fals
     spin = dir;
     glide(to);
   }
-  addEventListener('wheel', onWheel, { passive: false });
+  if (!keysOnly) addEventListener('wheel', onWheel, { passive: false });
 
   // A wheel over an embed goes to the embed, so same-site embeds hand on the
   // scrolls they don't use themselves (the timeline, the workflow map)
@@ -561,11 +570,15 @@ function initSlideScroll(selector = 'section[id]', { duration = 700, home = fals
       }, { passive: false });
     } catch (err) { /* another site's embed: leave it alone */ }
   }
-  document.querySelectorAll('iframe').forEach(f => { watchFrame(f); f.addEventListener('load', () => watchFrame(f)); });
+  if (!keysOnly) document.querySelectorAll('iframe').forEach(f => { watchFrame(f); f.addEventListener('load', () => watchFrame(f)); });
 
+  // (a page's own use of a key, like Waipo's comic pages, calls preventDefault first)
   addEventListener('keydown', e => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
-    const dir = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || root.classList.contains('zoom-open')) return;
+    if (e.target.closest('input, textarea, select, [contenteditable], [role="tablist"], [role="slider"]')) return;
+    const keys = keysOnly ? { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
+                          : { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
+    const dir = keys[e.key];
     if (!dir) return;
     if (dest !== null) { e.preventDefault(); return; }   // (a held key moves on only once the page has landed)
     const to = target(dir);
@@ -575,7 +588,7 @@ function initSlideScroll(selector = 'section[id]', { duration = 700, home = fals
   });
 
   // in-page links use the same eased move
-  document.addEventListener('click', e => {
+  if (!keysOnly) document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     const el = a && a.getAttribute('href').length > 1 && document.getElementById(a.getAttribute('href').slice(1));
     if (!el) return;
