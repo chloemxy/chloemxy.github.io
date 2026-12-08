@@ -7,10 +7,10 @@
 // is offset so its centre sits at root's origin, so it turns in place.
 
 import * as THREE from 'three';
-import { makeBinBody, BIN } from './bincabinet.js?v=20261208041825';
-import { makeCurio, curioSound, SCALE } from './trinkets.js?v=20261208041825';
-import { bedMaterial } from './materials.js?v=20261208041825';
-import { flat, BOOK, bookStand } from './portfolio.js?v=20261208041825';
+import { makeBinBody, BIN } from './bincabinet.js?v=20261208141412';
+import { makeCurio, curioSound, SCALE } from './trinkets.js?v=20261208141412';
+import { bedMaterial } from './materials.js?v=20261208141412';
+import { flat, BOOK, bookStand } from './portfolio.js?v=20261208141412';
 
 function seeded(seed) {
   let s = seed >>> 0 || 1;
