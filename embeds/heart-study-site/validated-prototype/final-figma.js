@@ -120,7 +120,7 @@
     '#pt .fg-tm__r .j-chev { margin-left: auto; }',
     /* Rewards: the filled points card, Days completed, More */
     '#pt .fg-pc { margin: 0 0 2px; padding: 12px 12px 10px; border-radius: 12px; background: var(--purple); color: #fff; cursor: pointer; }',
-    '#pt .fg-pc--pg { cursor: default; margin-bottom: 0; border-radius: 12px 12px 0 0; }',
+    '#pt .fg-pc--pg { cursor: default; }',
     '#pt .fg-pc__k { display: flex; justify-content: space-between; align-items: center; margin: 0 0 2px; font-size: 9px; font-weight: 600; }',
     '#pt .fg-pc .j-chev { stroke: #fff; }',
     '#pt .fg-pc__n { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; }',
@@ -178,7 +178,7 @@
     '#pt .fg-dd__r { display: flex; justify-content: space-between; margin: 0; padding: 5px 0; font-size: 9.5px; color: var(--ink); }',
     '#pt .fg-dd__r b { font-weight: 600; }',
     /* Your points */
-    '#pt .fg-deal { margin: 0 0 14px; padding: 9px 12px 10px; border-radius: 0 0 12px 12px; background: var(--lavender-soft); border: 1px solid var(--lavender); border-top: 0; }',
+    '#pt .fg-deal { margin: 0 0 14px; padding: 9px 12px 10px; border-radius: 12px; background: var(--lavender-soft); border: 1px solid var(--lavender); }',
     '#pt .fg-deal b { display: block; font-size: 9.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }',
     '#pt .fg-deal p { margin: 0; font-size: 8.5px; line-height: 1.45; color: var(--ink-2); }',
     '#pt .fg-ps { margin: 0 0 14px; }',
@@ -601,8 +601,8 @@
     if (!top || c.querySelector('.fg-pc')) return;
     var box = top.closest('.j-pts'), pts = parseInt(top.querySelector('b').textContent.replace(/,/g, ''), 10) || 0;
     var rows = [].slice.call(c.querySelectorAll('.j-pts__r'));
-    var head = el('<div class="fg-pc fg-pc--pg"><p class="fg-pc__k">Your points</p>' + ptsCard(box, pts, true) + '</div>');
-    var deal = el('<div class="fg-deal"><b>Reach Platinum, keep the phone</b><p>Finish about 80% of your tasks over the 90 days. It unlocks for you when the study ends. Your points never go down, so you can’t lose a tier.</p></div>');
+    var head = el('<div class="fg-pc fg-pc--pg"><p class="fg-pc__k">Your points</p>' + ptsCard(box, pts, true) + '<p class="fg-pc__f">Reach Platinum (2,000 points) to keep your study phone. Missing a day won’t drop your tier.</p></div>');
+    var deal = el('<div class="fg-deal"><b>How to reach Platinum</b><p>Finish about 80% of your tasks over the 90 days. The phone unlocks for you when the study ends, and your points never go down.</p></div>');
     var gIco = [typeof cWeight !== 'undefined' ? cWeight : '', typeof cBp !== 'undefined' ? cBp : '', typeof cBand !== 'undefined' ? cBand : '', (box.querySelector('.j-tier__bar > svg') || {}).outerHTML || ''];
     function row(ic, t, s, v) { return '<div class="fg-pr"><i>' + ic + '</i><span><b>' + t + '</b><em>' + s + '</em></span><s>' + v + '</s></div>'; }
     function sec(k, s, body, foot, cl) { return '<section class="fg-ps' + (cl ? ' ' + cl : '') + '"><p class="fg-ps__k">' + k + '</p><p class="fg-ps__s">' + s + '</p>' + body + (foot ? '<p class="fg-ps__f">' + foot + '</p>' : '') + '</section>'; }

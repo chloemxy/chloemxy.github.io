@@ -5,8 +5,8 @@
 // from seeded noise, so the wear is the same on every load.
 
 import * as THREE from 'three';
-import { breathe } from './loader.js?v=20261208040646';
-import { drawGrain } from './woodGrains.js?v=20261208040646';
+import { breathe } from './loader.js?v=20261208041825';
+import { drawGrain } from './woodGrains.js?v=20261208041825';
 
 let anisotropy = 4;
 export function setMaterialAnisotropy(n) { anisotropy = n; }
