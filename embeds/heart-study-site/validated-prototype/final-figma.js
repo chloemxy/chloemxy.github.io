@@ -54,6 +54,70 @@
     '#pt .fg-seg span.is-on { background: #fff; color: var(--purple, #0F766E); font-weight: 600; }',
     '#pt .fg-tag { display: block; width: max-content; margin-top: 2px; padding: 1px 6px; border-radius: 99px; background: var(--lavender-soft, #E6F4F1); color: var(--purple, #0F766E); font-size: 8px; }',
     '#pt .fg-trhd { margin-bottom: 4px; }',
+    /* Rewards: the filled points card, Days completed, More */
+    '#pt .fg-pc { margin: 0 0 2px; padding: 12px 12px 10px; border-radius: 12px; background: var(--purple); color: #fff; cursor: pointer; }',
+    '#pt .fg-pc--pg { cursor: default; margin-bottom: 0; border-radius: 12px 12px 0 0; }',
+    '#pt .fg-pc__k { display: flex; justify-content: space-between; align-items: center; margin: 0 0 2px; font-size: 9px; font-weight: 600; }',
+    '#pt .fg-pc .j-chev { stroke: #fff; }',
+    '#pt .fg-pc__n { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; }',
+    '#pt#pt .fg-pc__n b { font-family: "Sharp Sans Display No.2", "Plus Jakarta Sans", sans-serif !important; font-size: 26px !important; font-weight: 600 !important; line-height: 1 !important; }',
+    '#pt .fg-pc__n em { font-style: normal; font-size: 8.5px; opacity: .9; }',
+    '#pt .fg-pc__bar { display: grid; grid-template-columns: repeat(4, 1fr) 12px; gap: 4px; align-items: center; }',
+    '#pt .fg-pc__bar > span { height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }',
+    '#pt .fg-pc__bar > span i { display: block; height: 100%; background: #fff; border-radius: 2px; }',
+    '#pt .fg-pc__bar s svg { width: 12px; height: 12px; display: block; }',
+    '#pt .fg-pc__bar s svg * { fill: #fff !important; stroke: #fff; }',
+    '#pt .fg-pc__l { display: grid; grid-template-columns: repeat(4, 1fr) 12px; gap: 4px; margin-top: 4px; }',
+    '#pt .fg-pc__l span { display: flex; flex-direction: column; align-items: center; font-size: 7.5px; line-height: 1.3; }',
+    '#pt .fg-pc__l b { font-weight: 500; } #pt .fg-pc__l em { font-style: normal; opacity: .85; }',
+    '#pt#pt .fg-pc__l b, #pt#pt .fg-pc__f, #pt#pt .fg-pc__n em { font-weight: 400 !important; }',
+    '#pt .fg-pc__f { margin: 8px 0 0; font-size: 8.5px; line-height: 1.45; }',
+    '#pt .fg-dc { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding: 9px 10px; border-radius: 10px; background: var(--lavender-soft); border: 1px solid var(--lavender); cursor: pointer; font-size: 9.5px; color: var(--ink); }',
+    '#pt .fg-dc span { flex: 1; } #pt .fg-dc i svg { width: 14px; height: 14px; display: block; }',
+    '#pt#pt .fg-more { margin-top: 6px !important; }',
+    '#pt#pt .fg-more__k, #pt#pt .fg-ps__k, #pt#pt .fg-dd__h { font-size: 12px !important; font-weight: 600 !important; line-height: 1.25 !important; }',
+    '#pt .fg-more__k { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-ref { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; padding: 9px 10px; border-radius: 10px; background: var(--lavender-soft); cursor: pointer; }',
+    '#pt .fg-ref > i svg { width: 16px; height: 16px; display: block; } #pt .fg-ref > .j-chev { margin-top: 3px; }',
+    '#pt .fg-ref span { flex: 1; display: flex; flex-direction: column; gap: 2px; }',
+    '#pt .fg-ref b { font-size: 9.5px; font-weight: 600; color: var(--ink); } #pt .fg-ref em { font-style: normal; font-size: 8.5px; line-height: 1.4; color: var(--ink-2); }',
+    /* Days completed */
+    '#pt .fg-dc__sub { color: var(--purple) !important; font-weight: 600; margin: -4px 0 8px; }',
+    '#pt .fg-cal__m { display: flex; gap: 3px; margin: 0 0 10px; flex-wrap: nowrap; }',
+    '#pt .fg-cal__m span { white-space: nowrap; padding: 2px 6px; border-radius: 99px; background: #F0F0F2; font-size: 8.5px; color: var(--ink-2); cursor: pointer; }',
+    '#pt .fg-cal__m span.is-on { background: var(--lavender-soft); color: var(--purple); font-weight: 600; }',
+    '#pt .fg-cal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }',
+    '#pt .fg-cal__h b { flex: 1; font-size: 9px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-cal__h span { cursor: pointer; padding: 2px; } #pt .fg-cal__h span.is-off { opacity: .3; pointer-events: none; }',
+    '#pt .fg-cal__dw, #pt .fg-cal__g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 4px; }',
+    '#pt .fg-cal__g[hidden] { display: none; }',
+    '#pt .fg-cal__dw span { text-align: center; font-size: 7.5px; color: var(--ink-2); }',
+    '#pt .fg-cal__g b { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 30px; border-radius: 7px; font-weight: 400; cursor: pointer; }',
+    '#pt .fg-cal__g b u { text-decoration: none; font-size: 9px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-cal__g b s { text-decoration: none; display: none; font-size: 7.5px; color: var(--ink-2); }',
+    '#pt .fg-cal[data-m="all"] b s[data-k="all"], #pt .fg-cal[data-m="bp"] b s[data-k="bp"], #pt .fg-cal[data-m="wt"] b s[data-k="wt"], #pt .fg-cal[data-m="hr"] b s[data-k="hr"] { display: block; }',
+    '#pt .fg-cal__g b.is-done { background: var(--lavender-soft); }',
+    '#pt .fg-cal__g b.is-pick { background: var(--purple); } #pt .fg-cal__g b.is-pick u, #pt .fg-cal__g b.is-pick s { color: #fff; }',
+    '#pt .fg-cal__g b.is-next { cursor: default; } #pt .fg-cal__g b.is-next u { color: #A1A1A6; font-weight: 400; }',
+    '#pt .fg-cal__g b.is-now:not(.is-pick) { box-shadow: inset 0 0 0 1.5px var(--purple); }',
+    '#pt .fg-cal__note { margin: 6px 0 0; font-size: 8.5px; line-height: 1.45; color: var(--ink-2); }',
+    '#pt .fg-dd { margin-top: 14px; }',
+    '#pt .fg-dd__h { margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); font-size: 13px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-dd__r { display: flex; justify-content: space-between; margin: 0; padding: 5px 0; font-size: 9.5px; color: var(--ink); }',
+    '#pt .fg-dd__r b { font-weight: 600; }',
+    /* Your points */
+    '#pt .fg-deal { margin: 0 0 14px; padding: 9px 12px 10px; border-radius: 0 0 12px 12px; background: var(--lavender-soft); border: 1px solid var(--lavender); border-top: 0; }',
+    '#pt .fg-deal b { display: block; font-size: 9.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }',
+    '#pt .fg-deal p { margin: 0; font-size: 8.5px; line-height: 1.45; color: var(--ink-2); }',
+    '#pt .fg-ps { margin: 0 0 14px; }',
+    '#pt .fg-ps__k { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-ps__s { margin: 1px 0 4px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); font-size: 8.5px; color: var(--ink-2); }',
+    '#pt .fg-ps__f { margin: 6px 0 0; font-size: 8.5px; color: var(--ink-2); }',
+    '#pt .fg-pr { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; }',
+    '#pt .fg-pr i { display: flex; } #pt .fg-pr i svg, #pt .fg-pr i img { width: 16px; height: 16px; display: block; }',
+    '#pt .fg-pr span { display: flex; flex-direction: column; gap: 1px; } #pt .fg-pr b { font-size: 9.5px; font-weight: 600; color: var(--ink); } #pt .fg-pr em { font-style: normal; font-size: 8.5px; color: var(--ink-2); }',
+    '#pt .fg-pr s { text-decoration: none; font-size: 9.5px; font-weight: 600; color: var(--ink); }',
+    '#pt .fg-pts__tot { display: flex; justify-content: space-between; margin: 0; padding: 8px 0 4px; border-top: 1px solid var(--line); font-size: 9.5px; font-weight: 600; color: var(--ink); }',
     /* month report: the summary and Share with your doctor */
     '#pt .fg-sum { margin: 10px 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--lavender-soft, #E6F4F1); }',
     '#pt .fg-sum b { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }',
@@ -74,6 +138,8 @@
     '#pt .fg-m3 em { display: block; font-style: normal; font-size: 9.5px; color: var(--ink-2); }',
     '#pt .fg-m3 s { text-decoration: none; font-size: 9.5px; font-weight: 600; color: var(--purple, #0F766E); white-space: nowrap; cursor: pointer; }',
     '#pt .fg-m3 u { text-decoration: none; margin-left: 3px; }',
+    '#pt .fg-db__st--bad .j-chev, #pt .fg-m3 .j-chev { stroke: currentColor; width: 8px; height: 8px; margin-left: 2px; }',
+    '#pt .fg-refer u .j-chev { display: block; width: 10px; height: 10px; }',
     '#pt#pt .fg-m3 s, #pt#pt .fg-m3 s u { font-size: 9px !important; }',
     '#pt#pt .fg-m3 b { white-space: nowrap; }',
     /* the renewal card's outline, as in Figma */
@@ -184,7 +250,7 @@
     if (list) list.insertAdjacentElement('afterend', el('<p class="fg-impact"><i>' + IMPACT + '</i>Your impact report opens in 5 days.</p>'));
     var wk = c.querySelector('.j-wk');
     if (wk) wk.insertAdjacentElement('beforebegin', el('<div class="fg-m3"><span><b>Month 3 report</b><em>Ready in 5 days, from your own readings</em></span>' +
-      '<s role="button" data-tap="view:15D">See months 1 and 2<u aria-hidden="true">›</u></s></div>'));
+      '<s role="button" data-tap="view:15D">See months 1 and 2<u aria-hidden="true"><svg class="j-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg></u></s></div>'));
   }
 
   /* 13 Roadmap: every stage with more to it folds, with a ⌄; weeks 2 to 4
@@ -250,7 +316,7 @@
         t.classList.add('fg-bad-tile');
         if (b && b.firstChild && b.firstChild.nodeType === 3) b.firstChild.textContent = '—';
         if (i) i.textContent = 'Last synced 8 hours ago';
-        t.appendChild(el('<u class="fg-db__st fg-db__st--bad" role="button" data-tap="view:ts-1"><s></s>Not syncing · Fix it ›</u>'));
+        t.appendChild(el('<u class="fg-db__st fg-db__st--bad" role="button" data-tap="view:ts-1"><s></s>Not syncing · Fix it <svg class="j-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg></u>'));
         return;
       }
       if (ok) t.appendChild(el('<u class="fg-db__st fg-db__ok"><s class="fg-dot" aria-hidden="true"></s>Normal</u>'));
@@ -359,6 +425,139 @@
     var ico = c.querySelector('.j-rp__sh'); if (ico) ico.remove();
   }
 
+  /* 24–26 Rewards, points only (no earnings, no cash bonus) */
+  var CHEVR = '<svg class="j-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg>';
+  var TIER = [[500, 'Bronze', 'The scale is yours.'], [1000, 'Silver', 'The blood pressure cuff is yours.'], [1500, 'Gold', 'The bracelet is yours.'], [2000, 'Platinum', 'The phone is yours.']];
+  function n2(v) { return Number(v).toLocaleString('en-US'); }
+  function nextT(p) { for (var i = 0; i < TIER.length; i++) if (p < TIER[i][0]) return TIER[i]; return null; }
+  function ptsCard(c, pts, big) {
+    var nx = nextT(pts), bar = c.querySelector('.j-tier'), phone = bar && bar.querySelector('.j-tier__bar > svg');
+    var segs = TIER.map(function (t, k) { var lo = k ? TIER[k - 1][0] : 0, w = Math.max(0, Math.min(1, (pts - lo) / (t[0] - lo))); return '<span><i style="width:' + Math.round(w * 100) + '%"></i></span>'; }).join('');
+    var labels = TIER.map(function (t) { return '<span><b>' + t[1] + '</b><em>' + n2(t[0]) + '</em></span>'; }).join('');
+    return '<div class="fg-pc__n"><b>' + n2(pts) + '</b><em>' + (big ? 'points earned · ' + (nx ? n2(nx[0] - pts) + ' more for ' + nx[1] : 'Platinum reached') : (nx ? n2(nx[0] - pts) + ' to ' + nx[1] : 'The phone is yours')) + '</em></div>' +
+      '<div class="fg-pc__bar">' + segs + (phone ? '<s>' + phone.outerHTML + '</s>' : '') + '</div><div class="fg-pc__l">' + labels + '</div>';
+  }
+  function dayOf(c) {
+    var t = (c.querySelector('.j-day') || {}).textContent || '', m = /Day (\d+)/.exec(t) || [], l = /(\d+) days? left/.exec(t);
+    if (m[1]) return +m[1];
+    if (l) return 90 - +l[1];
+    var s = document.querySelector('.pp-time__stop[aria-current]'), d = s && /Day (\d+)/.exec(s.textContent);
+    return d ? +d[1] : 1;
+  }
+  function hub(c) {
+    var p = c.querySelector('.j-lib__pts');
+    if (!p || c.querySelector('.fg-pc')) return;
+    var pts = parseInt(((p.querySelector('b') || {}).textContent || '0').replace(/,/g, ''), 10) || 0;
+    var day = dayOf(c);
+    var card = el('<div class="fg-pc" role="button" data-tap="view:res.16A"><p class="fg-pc__k">Your points' + CHEVR + '</p>' + ptsCard(c, pts, true) +
+      '<p class="fg-pc__f">Reach Platinum (2,000 points) to keep your study phone. Missing a day won’t drop your tier.</p></div>');
+    var done = Math.min(day, 90);
+    var dc = el('<div class="fg-dc" role="button" data-tap="view:res.v2-3-streak-full"><i>' + (typeof mFlame !== 'undefined' ? mFlame : '') + '</i><span>Days completed · ' + done + ' of 90</span>' + CHEVR + '</div>');
+    var imp = c.querySelector('.j-lrow[data-name="Impact"]');
+    if (!imp) imp = el('<div class="j-lrow is-soon" data-name="Impact" aria-disabled="true"><i>' + (typeof mImpact !== 'undefined' ? mImpact : '') + '</i><span>Impact</span><b>In ' + (90 - day) + ' day' + (90 - day === 1 ? '' : 's') + '</b></div>');
+    var more = el('<section class="j-lsec fg-more"><p class="fg-more__k">More</p></section>');
+    more.appendChild(imp);
+    more.appendChild(el('<div class="fg-ref" role="button" data-tap="view:res.v2-4-share-study"><i>' + (typeof mRefer !== 'undefined' ? mRefer : '') + '</i><span><b>Refer a friend</b><em>Know someone with a heart condition? Send them the study page.</em></span>' + CHEVR + '</div>'));
+    var strip = c.querySelector('.j-lib__strip');
+    p.before(card); card.after(dc); dc.after(more);
+    p.remove(); if (strip) strip.remove();
+    [].forEach.call(c.querySelectorAll('.j-lsec:not(.fg-more)'), function (s) { s.remove(); });
+  }
+  function readOn(d) {
+    if (d === 15) return ['117/76', '197.0 lb', '69 bpm', 117, 197.0, 69];
+    var s = 114 + (d * 7) % 9, di = 73 + (d * 5) % 6, w = (197.6 - d * 0.03 + ((d * 3) % 5) / 10), h = 64 + (d * 11) % 8;
+    return [s + '/' + di, w.toFixed(1) + ' lb', h + ' bpm', s, w.toFixed(1), h];
+  }
+  function wkLbl(pg) { var a = pg * 3 + 1, b = Math.min(13, pg * 3 + 3); return a === b ? 'Week ' + a + ' of 13' : 'Weeks ' + a + '–' + b + ' of 13'; }
+  window.fgDcPick = function (b) {
+    var root = b.closest('.fg-cal'); if (!root) return;
+    if (b.hasAttribute('data-m')) {
+      [].forEach.call(root.querySelectorAll('.fg-cal__m span'), function (x) { x.classList.toggle('is-on', x === b); });
+      root.setAttribute('data-m', b.getAttribute('data-m'));
+      return;
+    }
+    if (b.hasAttribute('data-pg')) {
+      var pg = +root.getAttribute('data-pg') + +b.getAttribute('data-pg'), max = +root.getAttribute('data-max');
+      if (pg < 0 || pg > max) return;
+      root.setAttribute('data-pg', pg);
+      [].forEach.call(root.querySelectorAll('.fg-cal__g'), function (g, i) { g.hidden = i !== pg; });
+      root.querySelector('.fg-cal__wk').textContent = wkLbl(pg);
+      root.querySelector('.fg-cal__p').classList.toggle('is-off', pg === 0);
+      root.querySelector('.fg-cal__n').classList.toggle('is-off', pg === max);
+      return;
+    }
+    var d = +b.getAttribute('data-d'), today = +root.getAttribute('data-today');
+    if (!d || d > today) return;
+    [].forEach.call(root.querySelectorAll('.fg-cal__g b[data-d]'), function (x) { x.classList.toggle('is-pick', x === b); });
+    var r = readOn(d), box = root.parentNode.querySelector('.fg-dd');
+    box.querySelector('.fg-dd__h').textContent = 'Day ' + d + (d === today ? ' · Today' : '');
+    var v = box.querySelectorAll('.fg-dd__r b');
+    v[0].textContent = r[0]; v[1].textContent = r[1]; v[2].textContent = r[2];
+  };
+  function streak(c) {
+    var sk = c.querySelector('.j-sk');
+    if (!sk || c.querySelector('.fg-cal')) return;
+    var day = Math.min(90, dayOf(c));
+    var nav = c.querySelector('.u-nav b'); if (nav) nav.textContent = 'Days completed';
+    var dl = c.querySelector('.u-nav .j-day');
+    if (dl) dl.remove();
+    var sub = el('<p class="j-sub fg-dc__sub">' + day + ' of ' + day + ' days · ' + day + '-day streak</p>');
+    var pg = Math.floor((day - 1) / 21), max = 4, pages = '';
+    for (var p = 0; p <= max; p++) {
+      var cells = '';
+      for (var d = p * 21 + 1; d <= p * 21 + 21; d++) {
+        if (d > 90) { if ((d - 1) % 7 === 0) break; cells += '<i></i>'; continue; }
+        var r = readOn(d), st = d < day ? ' is-done' : d === day ? ' is-done is-now is-pick' : ' is-next';
+        cells += '<b data-d="' + d + '" class="' + st.trim() + '" onclick="fgDcPick(this)"><u>' + d + '</u>' + (d <= day ? '<s data-k="all">✓</s><s data-k="bp">' + r[3] + '</s><s data-k="wt">' + r[4] + '</s><s data-k="hr">' + r[5] + '</s>' : '') + '</b>';
+      }
+      pages += '<div class="fg-cal__g"' + (p === pg ? '' : ' hidden') + '>' + cells + '</div>';
+    }
+    var t = readOn(day);
+    var cal = el('<div class="fg-cal" data-m="bp" data-pg="' + pg + '" data-max="' + max + '" data-today="' + day + '">' +
+      '<p class="fg-cal__m"><span data-m="all" onclick="fgDcPick(this)">All</span><span class="is-on" data-m="bp" onclick="fgDcPick(this)">Blood pressure</span><span data-m="wt" onclick="fgDcPick(this)">Weight</span><span data-m="hr" onclick="fgDcPick(this)">Heart rate</span></p>' +
+      '<p class="fg-cal__h"><b class="fg-cal__wk">' + wkLbl(pg) + '</b><span class="fg-cal__p' + (pg === 0 ? ' is-off' : '') + '" data-pg="-1" onclick="fgDcPick(this)" role="button" aria-label="Earlier weeks"><svg class="j-chev" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(180deg)"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg></span><span class="fg-cal__n' + (pg === max ? ' is-off' : '') + '" data-pg="1" onclick="fgDcPick(this)" role="button" aria-label="Later weeks">' + CHEVR + '</span></p>' +
+      '<p class="fg-cal__dw"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></p>' + pages +
+      '<p class="fg-cal__note">Missed a day? Your streak starts again, but you keep your points and tier.</p></div>');
+    var dd = el('<div class="fg-dd"><p class="fg-dd__h">Day ' + day + ' · Today</p><p class="fg-dd__r"><span>Blood pressure</span><b>' + t[0] + '</b></p><p class="fg-dd__r"><span>Weight</span><b>' + t[1] + '</b></p><p class="fg-dd__r"><span>Resting heart rate</span><b>' + t[2] + '</b></p></div>');
+    sk.before(sub); sub.after(cal); cal.after(dd);
+    var n = dd; while (n.nextElementSibling) n.nextElementSibling.remove();
+    sk.remove();
+  }
+  function points(c) {
+    var top = c.querySelector('.j-pts__top');
+    if (!top || c.querySelector('.fg-pc')) return;
+    var box = top.closest('.j-pts'), pts = parseInt(top.querySelector('b').textContent.replace(/,/g, ''), 10) || 0;
+    var rows = [].slice.call(c.querySelectorAll('.j-pts__r'));
+    var head = el('<div class="fg-pc fg-pc--pg">' + ptsCard(box, pts, false) + '</div>');
+    var deal = el('<div class="fg-deal"><b>Reach Platinum, keep the phone</b><p>Finish about 80% of your tasks over the 90 days. It unlocks for you when the study ends. Your points never go down, so you can’t lose a tier.</p></div>');
+    var gIco = [typeof cWeight !== 'undefined' ? cWeight : '', typeof cBp !== 'undefined' ? cBp : '', typeof cBand !== 'undefined' ? cBand : '', (box.querySelector('.j-tier__bar > svg') || {}).outerHTML || ''];
+    function row(ic, t, s, v) { return '<div class="fg-pr"><i>' + ic + '</i><span><b>' + t + '</b><em>' + s + '</em></span><s>' + v + '</s></div>'; }
+    function sec(k, s, body, foot, cl) { return '<section class="fg-ps' + (cl ? ' ' + cl : '') + '"><p class="fg-ps__k">' + k + '</p><p class="fg-ps__s">' + s + '</p>' + body + (foot ? '<p class="fg-ps__f">' + foot + '</p>' : '') + '</section>'; }
+    var get = TIER.map(function (t, k) { return row(gIco[k], t[1], t[2], n2(t[0])); }).join('');
+    var earned = '', soon = '', ico = {}, qn = 0;
+    rows.forEach(function (r) {
+      var t = (r.querySelector('b') || {}).textContent || '', e = (r.querySelector('em') || {}).textContent || '', v = (r.querySelector('s') || {}).textContent || '', ic = (r.querySelector('i') || {}).innerHTML || '';
+      ico[t] = ic;
+      if (r.classList.contains('is-soon')) { soon += row(ic, t, e, v); return; }
+      if (['Setup', 'Days of data', 'Questionnaires'].indexOf(t) < 0) return;
+      var m = /(\d+)/.exec(e) || [];
+      if (t === 'Setup') e = 'You finished setup on Day 1.';
+      else if (t === 'Days of data') e = m[1] + ' day' + (m[1] === '1' ? '' : 's') + ' so far, 10 points each.';
+      else if (t === 'Questionnaires') { qn = 1; e = m[1] + ' answered, 20 points each.'; }
+      earned += row(ic, t, e, v);
+    });
+    var pend = row(ico['Questionnaires'] || '', 'Questionnaires', 'Each one you answer adds 20 points.', '+20');
+    var all = el('<div class="fg-pts">' +
+      sec('What you can get', 'Each tier adds a device to keep.', get, 'Miss too many tasks and you can try again at your next renewal.', 'fg-ps--get') +
+      sec('What’s yours', 'These points are already yours.', earned) +
+      sec('Pending', 'These add points once you finish them.', pend, '', 'fg-ps--pend') +
+      (soon ? sec('Coming up', 'These add points on the day of each check-in.', soon) : '') +
+      '<p class="fg-pts__tot"><span>Total so far</span><b>' + n2(pts) + '</b></p></div>');
+    box.before(head); head.after(deal); deal.after(all);
+    var n = all; while (n.nextElementSibling) n.nextElementSibling.remove();
+    box.remove();
+  }
+
   window.ptScreen = function (id, html) {
     html = prev(id, html);
     if (typeof html !== 'string') return html;
@@ -371,6 +570,9 @@
     if (html.indexOf('j-dbs') >= 0) html = edit(html, vitals);
     if (html.indexOf('j-yd__ts') >= 0) html = edit(html, bpDone);
     if (html.indexOf('j-rpad') >= 0) html = edit(html, report);
+    if (html.indexOf('j-lib__pts') >= 0) html = edit(html, hub);
+    if (html.indexOf('j-sk__n') >= 0) html = edit(html, streak);
+    if (html.indexOf('j-pts__top') >= 0) html = edit(html, points);
     if (/^tr-/.test(base)) html = edit(html, trHead);
     if (base === 'tr-bp') html = edit(html, bpTrend);
     return html;

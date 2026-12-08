@@ -292,7 +292,7 @@
     var sk = c.querySelector('.j-skchip'), streak = sk ? sk.textContent.trim() : '0';
     var navr = sk && sk.closest('.j-navr');
     var pts = pointsBy(d);
-    var chips = el('<div class="fg-chips"><span class="j-skchip fg-chip"' + (sk && sk.hasAttribute('data-open') ? ' data-open' : '') + ' role="button" data-tap="view:res.v2-3-streak-full">' + streak + '-day streak<u aria-hidden="true">›</u></span>' +
+    var chips = el('<div class="fg-chips"><span class="j-skchip fg-chip"' + (sk && sk.hasAttribute('data-open') ? ' data-open' : '') + ' role="button" data-tap="view:res.v2-3-streak-full">' + streak + '-day streak</span>' +
       '<span class="fg-chip" role="button" data-tap="tab:1">' + STAR + fmtPts(pts) + ' points' + (d >= 10 && d < 60 && nextTier(pts) ? ' · ' + toNext(pts) : '') + '</span></div>');
     if (navr) navr.remove(); else if (sk) sk.remove();
     var hd = body.querySelector('.j-hd');
@@ -357,7 +357,7 @@
       var warn = foot && foot.classList.contains('is-warn');
       var time = foot && !warn ? ((/(\d{1,2}:\d\d [AP]M)$/.exec(foot.textContent) || [])[1] || '') : '';
       var head = el('<p class="fg-h fg-h--row"><span>Sent to study team</span><em>' + time + '</em></p>');
-      var NAME = { HR: ['Heart rate', 'bpm'], BP: ['Blood pressure', 'mmHg'], lb: ['Weight', 'lb'], ECG: ['Heart rhythm', 'bpm'] };
+      var NAME = { HR: ['Heart rate', 'bpm'], BP: ['BP', 'mmHg'], lb: ['Weight', 'lb'], ECG: ['Heart rhythm', 'bpm'] };
       [].forEach.call(wk.querySelectorAll('.j-wk__v > span'), function (s) {
         var em = s.querySelector('em'), b = s.querySelector('b'), k = em && em.textContent.trim(), n = NAME[k];
         if (!n || !b) return;
@@ -377,7 +377,7 @@
     var tv = c.querySelector('.j-tvc');
     var last = wk || list;
     if (tv) { last.after(tv); last = tv; }
-    var refer = el('<div class="fg-refer" role="button" data-tap="view:res.v2-4-share-study"><i aria-hidden="true">' + (typeof gRefer !== 'undefined' ? gRefer : '') + '</i><span><b>Know someone with a heart condition?</b><em>Send them the study page by email</em></span><u aria-hidden="true">›</u></div>');
+    var refer = el('<div class="fg-refer" role="button" data-tap="view:res.v2-4-share-study"><i aria-hidden="true">' + (typeof gRefer !== 'undefined' ? gRefer : '') + '</i><span><b>Know someone with a heart condition?</b><em>Send them the study page by email</em></span><u aria-hidden="true"><svg class="j-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg></u></div>');
     body.appendChild(refer);
     /* what's new and what's coming, from the old Today, aren't in the design */
     [].forEach.call(c.querySelectorAll('.u-body > .j-new, .j-cks .j-new'), function (n) { n.remove(); });
