@@ -1941,7 +1941,7 @@ const cmPage = (tab) => scr2(`
       ${thread('Best way to sleep with it on', 31, false, 'Blue Maple')}
       ${thread('What happens to our data after the study?', 22, true, 'Still Lake')}`}
     </div>
-    ${CM_THUMB}`, 2);
+    ${CM_THUMB}`, 'community');
 const thread = (q, n, team, who = '') => {
   const [age, line, up] = TH_EXTRA[q] || ['', '', 0];
   const ini = (who || 'P').split(' ').map((w) => w[0]).join('').slice(0, 2);
