@@ -18,6 +18,23 @@
 const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motion = !prefersStill && window.Motion ? window.Motion : null;
 
+/* Page scope (8 Dec 2026). Case studies swap in place (see CASE STUDY SWITCH),
+   so whatever a page hangs on window or document must come off when the next
+   one slides in. Listeners added there go on the current page's signal, except
+   inside keep(), for the pieces that stay: the bar, the switcher, the footer,
+   picture zoom. */
+const pageScope = { ac: new AbortController(), keep: 0 };
+(() => {
+  const add = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, fn, opts) {
+    if ((this === window || this === document) && !pageScope.keep && !(opts && typeof opts === 'object' && opts.signal)) {
+      opts = opts && typeof opts === 'object' ? { ...opts, signal: pageScope.ac.signal } : { capture: !!opts, signal: pageScope.ac.signal };
+    }
+    return add.call(this, type, fn, opts);
+  };
+})();
+function keep(fn) { pageScope.keep++; try { return fn(); } finally { pageScope.keep--; } }
+
 /* ══════════════════════════════════
    SIDE QUEST
    Hi-fi is a 3D experiment and slower to load, so the first time in a visit
@@ -65,7 +82,11 @@ function initSideQuest(bar) {
    The same bar as the hi-fi site (see bar.css): CHLOE, the Lo-fi / Hi-fi
    switch and Resume, MA.
 ══════════════════════════════════ */
-function initBar({ home, version } = {}) {
+function initBar(opts) {
+  if (document.body.classList.contains('has-bar') && document.querySelector('header.site-bar')) return;   // already up (a case study swapped in)
+  keep(() => buildBar(opts));
+}
+function buildBar({ home, version } = {}) {
   // Opened inside hi-fi's case study box: that page's own bar is right above
   try { if (window.self !== window.top) return; } catch (e) { return; }
   // Case studies are shared by both versions of the site: send CHLOE
@@ -118,7 +139,18 @@ function initSubNav({ href, back } = {}) { initBar({ home: href }); initBackLink
    the title. Coming from this site it steps back, so the visitor lands where
    they were (filter and scroll kept); from a shared link it goes to the work.
 ══════════════════════════════════ */
-function initBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
+function initBackLink(opts) {
+  const strip = document.querySelector('.case-switch-bar');
+  if (strip) {   // a case study swapped in: the row stays, only the underline moves
+    const page = location.pathname.split('/').pop() || 'index.html';
+    strip.querySelectorAll('.case-switch a:not(.back-link)').forEach(a => {
+      if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    return;
+  }
+  keep(() => buildBackLink(opts));
+}
+function buildBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
   try { if (window.self !== window.top) return; } catch (e) { return; }
   const title = document.querySelector('h1');
   if (!title) return;
@@ -139,7 +171,8 @@ function initBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
       const refPage = ref && ref.pathname.split('/').pop();
       fromHere = ref && ref.origin === location.origin && (!refPage || refPage === 'index.html');
     } catch (err) {}
-    if (fromHere && history.length > 1) { e.preventDefault(); history.back(); }
+    // (not once other case studies were swapped in: a step back would land on one of them)
+    if (fromHere && history.length > 1 && !(history.state && history.state.cs > 0)) { e.preventDefault(); history.back(); }
   });
   // On a case study, the back link leads a row of every visible case study,
   // so any of them is one click away (Chloe's pick A, 3 Dec 2026)
@@ -155,6 +188,12 @@ function initBackLink({ label = 'Home', href = 'index.html#work' } = {}) {
       a.href = c.href;
       a.textContent = c.name;
       if (c.href === page) a.setAttribute('aria-current', 'page');
+      // the next study slides in on this page; the bar and this row stay (Chloe's pick B, 8 Dec 2026)
+      a.addEventListener('click', e => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (a.getAttribute('aria-current') !== 'page') swapCase(c.href);
+      });
       row.appendChild(a);
     });
     // its own strip above the hero, so it can stay under the top bar the whole
@@ -382,6 +421,9 @@ function initSidenav({ ids = [], darkIds = [] } = {}) {
 ══════════════════════════════════ */
 function initSubFooter() {
   if (document.querySelector('footer.site-footer')) return;   // never two
+  keep(buildSubFooter);
+}
+function buildSubFooter() {
   const footer = document.createElement('footer');
   footer.className = 'site-footer';
   footer.id = 'contact';
@@ -706,10 +748,16 @@ else noOrphans();
    up-next cards, the prototype poster and anything marked data-no-zoom are
    left alone, and a page with its own viewer (Waipo's #lb-img) keeps it.
 ══════════════════════════════════ */
-function initZoom() {
+function markZoomable() {
   if (document.getElementById('lb-img')) return;
   const can = img => img.closest('section') && !img.closest('a, #hero, #upnext, .proto__frame, [data-no-zoom], footer');
   document.querySelectorAll('section img').forEach(img => { if (can(img)) img.classList.add('zoomable'); });
+}
+let zoomReady = false;
+function initZoom() {
+  if (document.getElementById('lb-img') || zoomReady) return;
+  zoomReady = true;
+  markZoomable();
   let box = null, back = null;
   const close = () => {
     if (!box) return;
@@ -738,5 +786,103 @@ function initZoom() {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initZoom());
-else initZoom();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => keep(initZoom));
+else keep(initZoom);
+
+/* ══════════════════════════════════
+   CASE STUDY SWITCH (Chloe's pick B, 8 Dec 2026)
+   Picking another study in the switcher keeps the page: the top bar and the
+   switcher stay put, and only what differs comes in. The next study is
+   fetched (on the live site it is decrypted with the password already given
+   this visit), its hero and sections slide in from the side of its tab, its
+   page styles replace the last one's and its own script runs in its own
+   scope. The address bar follows, so Back and Forward step through studies.
+   Anything unexpected (no saved password, an old browser, a failed fetch)
+   falls back to an ordinary page load.
+══════════════════════════════════ */
+const caseFile = href => new URL(href, location.href).pathname.split('/').pop() || 'index.html';
+const hexBytes = hex => { const b = new Uint8Array(hex.length / 2); for (let i = 0; i < hex.length; i += 2) b[i / 2] = parseInt(hex.slice(i, i + 2), 16); return b; };
+async function loadCasePage(href) {
+  const res = await fetch(href, { credentials: 'same-origin' });
+  if (!res.ok) throw new Error('fetch ' + res.status);
+  const text = await res.text();
+  const m = text.match(/staticryptConfig\s*=\s*(\{[^\n]*?\})\s*[;,\n]/);
+  if (!m) return text;                                   // not encrypted (a local preview)
+  const signed = JSON.parse(m[1]).staticryptEncryptedMsgUniqueVariableName;
+  const pass = localStorage.getItem('staticrypt_passphrase');
+  if (!signed || !pass) throw new Error('locked');
+  const subtle = crypto.subtle, msg = signed.slice(64);
+  const mac = await subtle.importKey('raw', hexBytes(pass), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = [...new Uint8Array(await subtle.sign('HMAC', mac, new TextEncoder().encode(msg)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (sig !== signed.slice(0, 64)) throw new Error('wrong key');
+  const key = await subtle.importKey('raw', hexBytes(pass), 'AES-CBC', false, ['decrypt']);
+  const out = await subtle.decrypt({ name: 'AES-CBC', iv: hexBytes(msg.slice(0, 32)) }, key, hexBytes(msg.slice(32)));
+  return new TextDecoder().decode(out);
+}
+let caseSwapping = false;
+async function swapCase(href, { push = true } = {}) {
+  if (caseSwapping) return;
+  caseSwapping = true;
+  const to = caseFile(href), from = caseFile(location.href);
+  let doc;
+  try {
+    doc = new DOMParser().parseFromString(await loadCasePage(href), 'text/html');
+    if (!doc.getElementById('hero')) throw new Error('not a case study');
+  } catch (err) { location.href = href; return; }
+  const order = f => CASE_STUDIES.findIndex(c => c.href === f);
+  const back = order(to) < order(from);
+  const root = document.documentElement;
+  const strip = document.querySelector('.case-switch-bar');
+  const barH = () => parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) || 0;
+  // where the switcher just sticks: keep it right where it is if it was stuck
+  const stuckAt = () => { strip.style.position = 'static'; const y = strip.getBoundingClientRect().top + scrollY - barH(); strip.style.position = ''; return y; };
+  const wasY = scrollY, wasStuck = wasY >= stuckAt() - 1;
+  const update = () => {
+    pageScope.ac.abort();
+    pageScope.ac = new AbortController();
+    document.title = doc.title;
+    const desc = doc.querySelector('meta[name="description"]');
+    if (desc) document.querySelector('meta[name="description"]')?.setAttribute('content', desc.content);
+    document.head.querySelectorAll('style').forEach(s => s.remove());
+    doc.head.querySelectorAll('style').forEach(s => document.head.appendChild(document.importNode(s, true)));
+    const have = new Set([...document.head.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href));
+    doc.head.querySelectorAll('link[rel="stylesheet"]').forEach(l => { const n = document.importNode(l, true); if (!have.has(n.href)) document.head.appendChild(n); });
+    const bar = document.querySelector('header.site-bar'), foot = document.querySelector('footer.site-footer');
+    const stay = new Set([bar, strip, foot].filter(Boolean));
+    [...document.body.children].forEach(el => { if (!stay.has(el)) el.remove(); });
+    document.body.className = doc.body.className;
+    if (bar) document.body.classList.add('has-bar');
+    // the new page in its own order: what came before its hero goes above the switcher
+    let before = true;
+    [...doc.body.childNodes].forEach(n => {
+      if (n.nodeName === 'SCRIPT') return;
+      if (n.nodeType === 1 && n.id === 'hero') before = false;
+      document.body.insertBefore(document.importNode(n, true), before ? strip : foot);
+    });
+    if (push) history.pushState({ cs: ((history.state && history.state.cs) || 0) + 1 }, '', to);
+    // its own script, scoped so its names can't clash with the last page's
+    doc.body.querySelectorAll('script:not([src])').forEach(s => { try { new Function(s.textContent)(); } catch (err) { console.error(err); } });
+    markZoomable(); keep(initZoom); noOrphans();
+    root.style.scrollBehavior = 'auto';
+    scrollTo(0, wasStuck ? stuckAt() : Math.min(wasY, stuckAt()));
+    root.style.scrollBehavior = '';
+  };
+  const done = () => { root.classList.remove('case-swap', 'case-swap--back'); caseSwapping = false; };
+  if (document.startViewTransition && !prefersStill) {
+    root.classList.add('case-swap');
+    root.classList.toggle('case-swap--back', back);
+    const vt = document.startViewTransition(update);
+    vt.finished.then(done, done);
+  } else { update(); done(); }
+}
+// Back and Forward between swapped studies swap again; anything else loads normally
+keep(() => {
+  if (CASE_STUDIES.some(c => c.href === caseFile(location.href)) && !(history.state && 'cs' in history.state)) {
+    try { history.replaceState({ ...(history.state || {}), cs: 0 }, ''); } catch (e) {}
+  }
+  addEventListener('popstate', e => {
+    if (!(e.state && 'cs' in e.state) || !document.querySelector('.case-switch-bar')) return;
+    if (CASE_STUDIES.some(c => c.href === caseFile(location.href))) swapCase(location.href, { push: false });
+    else location.reload();
+  });
+});
