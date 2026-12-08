@@ -2214,7 +2214,7 @@ function callMsg(who, cls = '') {
   return `<span class="j-cop__msg${cls}" role="button" aria-label="Message ${who}" data-tap="toast:Message received. ${Who} will reply here within 24 hours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17h0A1.5 1.5 0 0 1 3 15.5v-10A1.5 1.5 0 0 1 4.5 4z"/></svg>Message</span>`;
 }
 function callAlt() {
-  return `<p class="j-cop__alt">Voicemail: <b role="button" data-tap="toast:Call (617) 555-0142 from your own phone. Leave a voicemail, back in 2 hrs">(617) 555-0142</b> from your phone</p>`;
+  return `<p class="j-cop__alt">Or leave a voicemail: <b role="button" data-tap="toast:Call (617) 555-0142 from your own phone. Leave a voicemail, back in 2 hrs">(617) 555-0142</b> from your own phone.</p>`;
 }
 
 function drCard() {
@@ -2225,8 +2225,8 @@ function drCard() {
 const gGroup = `<svg viewBox="0 -960 960 960" class="u-g" aria-hidden="true"><path d="M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113Z"/></svg>`;
 
 function groupCard() {
-  return `<div class="j-co j-co--help"><img class="j-co__av j-co__ph" src="${DANA_PHOTO}" alt="">
-    <div><b>Dana Reyes</b><em>Study group contact</em></div>${callMsg('Dana', ' j-co__msg')}</div>
+  return `<div class="j-co j-co--help fg-group"><img class="j-co__av j-co__ph" src="${DANA_PHOTO}" alt="">
+    <div><b>Study group</b><em>Dana Reyes</em><em>Replies within 24 hours</em></div>${callMsg('Dana', ' j-co__msg')}</div>
     <div class="j-cop">${callAlt()}</div>`;
 }
 const callCard = () => callOpts('the study team');
