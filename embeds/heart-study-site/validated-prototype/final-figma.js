@@ -141,6 +141,12 @@
     '#pt .fg-dc { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding: 9px 10px; border-radius: 10px; background: var(--lavender-soft); border: 1px solid var(--lavender); cursor: pointer; font-size: 9.5px; color: var(--ink); }',
     '#pt .fg-dc span { flex: 1; } #pt .fg-dc i svg { width: 14px; height: 14px; display: block; }',
     '#pt#pt .fg-more { margin-top: 6px !important; }',
+    /* Days completed, Impact and Refer share one icon column and one text column (Chloe, 8 Dec 2026) */
+    '#pt#pt#pt .fg-ref { border: 1px solid var(--lavender); }',
+    '#pt .fg-dc > i, #pt .fg-ref > i, #pt#pt#pt .fg-more .j-lrow > i { flex: none; width: 16px; display: flex; justify-content: center; margin: 0 !important; }',
+    '#pt .fg-dc > i svg { width: 16px !important; height: 16px !important; }',
+    '#pt#pt#pt .fg-more .j-lrow { gap: 8px !important; padding-left: 11px !important; padding-right: 11px !important; }',
+    '#pt#pt#pt .fg-more .j-lrow > i svg { width: 16px !important; height: 16px !important; }',
     '#pt#pt .fg-more__k, #pt#pt .fg-ps__k, #pt#pt .fg-dd__h { font-size: 12px !important; font-weight: 600 !important; line-height: 1.25 !important; }',
     '#pt .fg-more__k { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }',
     '#pt#pt .fg-ref { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 0 !important; padding: 10px !important; border-radius: 10px; background: var(--lavender-soft); cursor: pointer; }',
@@ -180,7 +186,8 @@
     '#pt .fg-ps__s { margin: 1px 0 4px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); font-size: 8.5px; color: var(--ink-2); }',
     '#pt .fg-ps__f { margin: 6px 0 0; font-size: 8.5px; color: var(--ink-2); }',
     '#pt .fg-pr { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; }',
-    '#pt .fg-pr i { display: flex; } #pt .fg-pr i svg, #pt .fg-pr i img { width: 16px; height: 16px; display: block; }',
+    '#pt#pt .fg-pr i svg.j-tier__ph { margin: 0 !important; width: 10px !important; height: 16px !important; } #pt#pt .fg-pr i svg.j-tier__ph rect:first-child { fill: var(--purple) !important; stroke: none !important; } #pt#pt .fg-pr i svg.j-tier__ph .j-pts__cam { fill: #fff !important; }',
+    '#pt .fg-pr i { display: flex; justify-content: center; align-items: center; width: 18px; } #pt .fg-pr i svg, #pt .fg-pr i img { width: 16px; height: 16px; display: block; }',
     '#pt .fg-pr span { display: flex; flex-direction: column; gap: 1px; } #pt .fg-pr b { font-size: 9.5px; font-weight: 600; color: var(--ink); } #pt .fg-pr em { font-style: normal; font-size: 8.5px; color: var(--ink-2); }',
     '#pt .fg-pr s { text-decoration: none; font-size: 9.5px; font-weight: 600; color: var(--ink); }',
     '#pt .fg-pts__tot { display: flex; justify-content: space-between; margin: 0; padding: 8px 0 4px; border-top: 1px solid var(--line); font-size: 9.5px; font-weight: 600; color: var(--ink); }',
@@ -594,7 +601,7 @@
     if (!top || c.querySelector('.fg-pc')) return;
     var box = top.closest('.j-pts'), pts = parseInt(top.querySelector('b').textContent.replace(/,/g, ''), 10) || 0;
     var rows = [].slice.call(c.querySelectorAll('.j-pts__r'));
-    var head = el('<div class="fg-pc fg-pc--pg">' + ptsCard(box, pts, false) + '</div>');
+    var head = el('<div class="fg-pc fg-pc--pg"><p class="fg-pc__k">Your points</p>' + ptsCard(box, pts, true) + '</div>');
     var deal = el('<div class="fg-deal"><b>Reach Platinum, keep the phone</b><p>Finish about 80% of your tasks over the 90 days. It unlocks for you when the study ends. Your points never go down, so you can’t lose a tier.</p></div>');
     var gIco = [typeof cWeight !== 'undefined' ? cWeight : '', typeof cBp !== 'undefined' ? cBp : '', typeof cBand !== 'undefined' ? cBand : '', (box.querySelector('.j-tier__bar > svg') || {}).outerHTML || ''];
     function row(ic, t, s, v) { return '<div class="fg-pr"><i>' + ic + '</i><span><b>' + t + '</b><em>' + s + '</em></span><s>' + v + '</s></div>'; }
