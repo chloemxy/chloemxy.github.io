@@ -7,9 +7,9 @@
 // up from the list), so twenty cards don't all paint while the page loads.
 
 import * as THREE from 'three';
-import { tween, ease } from './anim.js?v=20261208024857';
-import { makeDrawerBody, DRAWER, CARD } from './cabinet.js?v=20261208024857';
-import { CARD_STOCK, paintLabel, paintCardFront, paintCardBack } from './paint.js?v=20261208024857';
+import { tween, ease } from './anim.js?v=20261208030013';
+import { makeDrawerBody, DRAWER, CARD } from './cabinet.js?v=20261208030013';
+import { CARD_STOCK, paintLabel, paintCardFront, paintCardBack } from './paint.js?v=20261208030013';
 
 let anisotropy = 4;
 export function setAnisotropy(n) { anisotropy = n; }

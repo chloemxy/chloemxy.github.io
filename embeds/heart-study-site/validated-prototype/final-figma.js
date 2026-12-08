@@ -20,6 +20,49 @@
     '#pt .j-wk__v > span { row-gap: 3px !important; }',
     '#pt .j-wk__v > span b small { font-size: 8px !important; font-weight: 400 !important; color: var(--ink-2) !important; margin-left: 3px !important; }',
     '#pt .j-wk__v > span em .fg-dot { margin-right: 4px !important; }',
+    /* Vitals tiles: name on top, value, time, status (Figma 21, 20c) */
+    '#pt .fg-db__k { display: block; grid-column: 1 / -1; font-style: normal; font-size: 10px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }',
+    '#pt .fg-db__st { display: flex; align-items: center; gap: 4px; grid-column: 1 / -1; text-decoration: none; font-size: 9px; color: #1E7A3C; margin-top: 4px; }',
+    '#pt .fg-db__st--bad { color: #C62828; font-weight: 600; cursor: pointer; }',
+    '#pt .fg-db__st--bad s { width: 6px; height: 6px; border-radius: 50%; background: #C62828; flex: none; }',
+    '#pt#pt .j-db.fg-bad-tile { background: #FDECEC !important; box-shadow: inset 0 0 0 1px #F2B8B5 !important; }',
+    '#pt .fg-dbs .j-db__ic { top: 26px !important; }',
+    '#pt .fg-dbs .fg-db__k { white-space: normal !important; font-size: 9.5px !important; line-height: 1.25 !important; }',
+    '#pt .fg-dbs .j-db--ecg .j-db__ic { top: 36px !important; }',
+    '#pt#pt#pt .j-dbs > .j-db > i { white-space: normal !important; overflow: visible !important; }',
+    '#pt#pt .fg-dbs .j-db > i, #pt#pt .fg-dbs .fg-db__st { overflow: visible !important; text-overflow: clip !important; }',
+    '#pt#pt .fg-dbs .j-db > i, #pt .fg-dbs .fg-db__st { white-space: normal !important; font-size: 8px !important; line-height: 1.3 !important; }',
+    '#pt .fg-vsub { margin: 2px 0 10px; }',
+    /* blood pressure: the status pill, the threshold, the week's average */
+    '#pt .fg-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background: #E3F4E8; color: #1E7A3C; font-size: 9.5px; font-weight: 600; white-space: nowrap; }',
+    '#pt .fg-pill s { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }',
+    '#pt .fg-pill.is-warn { background: #FDF0DC; color: #9A5B0B; }',
+    '#pt .fg-bpok { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--lavender-soft, #E6F4F1); text-align: center; display: grid; gap: 6px; }',
+    '#pt .fg-bpok p { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 9.5px; color: var(--ink-2); }',
+    '#pt .fg-bpok em { font-style: normal; white-space: nowrap; }',
+    '#pt#pt .j-rn2__c { flex-wrap: wrap !important; overflow: visible !important; row-gap: 5px !important; }',
+    '#pt .fg-bpok b { color: var(--ink); }',
+    '#pt .fg-band { margin: 10px 0 2px; }',
+    '#pt .fg-band__bar { position: relative; display: grid; grid-template-columns: 55fr 25fr 20fr; gap: 2px; height: 5px; }',
+    '#pt .fg-band__bar i { border-radius: 3px; }',
+    '#pt .fg-band__bar i:nth-child(1) { background: #2E9E55; } #pt .fg-band__bar i:nth-child(2) { background: #E39A2D; } #pt .fg-band__bar i:nth-child(3) { background: #D23F3F; }',
+    '#pt .fg-band__bar b { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--ink); }',
+    '#pt .fg-band__k { display: grid; grid-template-columns: 55fr 25fr 20fr; margin: 4px 0 0; font-size: 8px; color: var(--ink-2); text-align: center; }',
+    '#pt .fg-band__t { margin: 4px 0 0; font-size: 9px; color: var(--ink-2); }',
+    '#pt .fg-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; margin: 10px 0 6px; border-radius: 99px; background: #F1F0EE; font-size: 9px; text-align: center; }',
+    '#pt .fg-seg span { padding: 4px 0; border-radius: 99px; color: var(--ink-2); cursor: pointer; }',
+    '#pt .fg-seg span.is-on { background: #fff; color: var(--purple, #0F766E); font-weight: 600; }',
+    '#pt .fg-tag { display: block; width: max-content; margin-top: 2px; padding: 1px 6px; border-radius: 99px; background: var(--lavender-soft, #E6F4F1); color: var(--purple, #0F766E); font-size: 8px; }',
+    '#pt .fg-trhd { margin-bottom: 4px; }',
+    /* month report: the summary and Share with your doctor */
+    '#pt .fg-sum { margin: 10px 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--lavender-soft, #E6F4F1); }',
+    '#pt .fg-sum b { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }',
+    '#pt .fg-sum p { margin: 0; font-size: 9.5px; line-height: 1.45; color: var(--ink-2); }',
+    '#pt .fg-share { margin: 0 0 10px; text-align: center; }',
+    '#pt .fg-share__b { display: flex; justify-content: center; width: 100%; box-sizing: border-box; }',
+    '#pt .fg-share p { margin: 4px 0 0; font-size: 8.5px; color: var(--ink-2); }',
+    '#pt .j-rps .fg-db__st { margin-top: 2px; }',
+    '#pt#pt .j-rps__t > em { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }',
     /* Day 85: the impact line, and the month 3 banner over the readings */
     '#pt .fg-impact { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 10px; color: var(--ink-2); }',
     '#pt .fg-impact i { width: 14px; height: 14px; flex: none; display: grid; }',
@@ -183,6 +226,139 @@
     });
   }
 
+  /* 21 Vitals: each tile named, with a green dot when in range; the ECG
+     says where it comes from; a day-by-day history row. 20c: on day 2,
+     while the bracelet isn't syncing, the heart-rate tile turns red */
+  function day() { var s = document.querySelector('.pp-time__stop[aria-current]'); return s ? +s.getAttribute('data-k') : -1; }
+  function vitals(c) {
+    var dbs = c.querySelector('.j-dbs');
+    if (!dbs || dbs.classList.contains('fg-dbs')) return;
+    dbs.classList.add('fg-dbs');
+    var hd = c.querySelector('.u-body > .j-hd');
+    if (hd) hd.insertAdjacentElement('afterend', el('<p class="j-sub fg-vsub">Showing all 90 days. Tap a tile to see its history.</p>'));
+    var NAME = { 'Blood pressure': 'Blood pressure', 'Weight': 'Weight', 'Resting HR': 'Heart rate' };
+    var warn = day() === 1 && !window.ptSyncFixed;
+    [].forEach.call(dbs.querySelectorAll('.j-db'), function (t) {
+      var lab = t.getAttribute('aria-label') || '', b = t.querySelector('b'), i = t.querySelector('i');
+      var name = NAME[lab] || (/^Heart rhythm/.test(lab) ? 'Heart rhythm (ECG)' : '');
+      if (name) t.insertBefore(el('<em class="fg-db__k">' + name + '</em>'), t.firstChild);
+      var v = b ? b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '' : '';
+      var bp = /^(\d+)\/(\d+)$/.exec(v), ok = false;
+      if (lab === 'Blood pressure' && bp) ok = +bp[1] < 120 && +bp[2] < 80;
+      if (lab === 'Resting HR' && /^\d+$/.test(v)) ok = +v >= 50 && +v <= 100;
+      if (lab === 'Resting HR' && warn) {
+        t.classList.add('fg-bad-tile');
+        if (b && b.firstChild && b.firstChild.nodeType === 3) b.firstChild.textContent = '—';
+        if (i) i.textContent = 'Last synced 8 hours ago';
+        t.appendChild(el('<u class="fg-db__st fg-db__st--bad" role="button" data-tap="view:ts-1"><s></s>Not syncing · Fix it ›</u>'));
+        return;
+      }
+      if (ok) t.appendChild(el('<u class="fg-db__st fg-db__ok"><s class="fg-dot" aria-hidden="true"></s>Normal</u>'));
+      if (/^Heart rhythm/.test(lab) && i) i.textContent = i.textContent.replace(/^Ready on day (\d+)$/, 'From your patch, ready on day $1');
+    });
+    var rl = c.querySelector('.j-rcpt__l');
+    if (rl && !rl.querySelector('.fg-hist')) rl.insertBefore(el('<div class="j-rcpt__r fg-hist" role="button" data-tap="view:res.v2-3-streak-full"><span>Day-by-day history</span><b>See any day</b></div>'), rl.firstChild);
+  }
+
+  /* where a blood pressure sits: Normal below 120/80, Slightly high to
+     129/80, High above */
+  function bpBand(s, d) { return s < 120 && d < 80 ? 'Normal' : s < 130 && d < 80 ? 'Slightly high' : 'High'; }
+
+  /* 15 Blood pressure · Done: a Normal pill with the threshold and this
+     week's average, in place of the change since yesterday; chips without
+     emoji */
+  function bpDone(c) {
+    var g = c.querySelector('.j-gauge__v'), yd = c.querySelector('.j-yd');
+    if (!g || !yd) return;
+    var n = [].map.call(g.querySelectorAll('p b'), function (b) { return +b.textContent; });
+    var band = bpBand(n[0], n[1]);
+    var l = c.querySelector('.j-rd__l'); if (l) l.textContent = 'Recorded, your 6th this week.';
+    yd.replaceWith(el('<div class="fg-bpok"><p><span class="fg-pill' + (band === 'Normal' ? '' : ' is-warn') + '"><s></s>' + band + '</span><em>Normal is below 120/80</em></p>' +
+      '<p class="fg-bpok__avg">Your average this week: <b>120/78</b></p></div>'));
+    [].forEach.call(c.querySelectorAll('.j-rn2__chip > i'), function (i) { i.remove(); });
+  }
+
+  /* 22 Vitals · Blood pressure: the top bar with Help; the latest reading
+     on a Normal / Slightly high / High bar; Week, Month, 3 months; what you
+     were doing beside a reading */
+  function bpTrend(c) {
+    var top = c.querySelector('.j-trv__top');
+    if (!top || c.querySelector('.fg-band')) return;
+    var v = (top.querySelector('.j-trv__n') || {}).textContent || '', m = /(\d+)\s*\/\s*(\d+)/.exec(v);
+    if (!m) return;
+    var s = +m[1], d = +m[2], band = bpBand(s, d);
+    var vs = top.querySelector('.j-trv__vs');
+    if (vs) vs.replaceWith(el('<span class="fg-pill' + (band === 'Normal' ? '' : ' is-warn') + '"><s></s>' + band + '</span>'));
+    /* the marker: Normal fills the first half of the bar (to 120), Slightly
+       high to 130, High the rest (to 150) */
+    var pos = Math.max(2, Math.min(98, s < 120 ? (s - 90) / 30 * 55 : s < 130 ? 55 + (s - 120) / 10 * 25 : 80 + (s - 130) / 20 * 20));
+    var rng = c.querySelector('.j-trv__rng');
+    var bar = el('<div class="fg-band"><div class="fg-band__bar"><i></i><i></i><i></i><b style="left:' + pos.toFixed(1) + '%"></b></div>' +
+      '<p class="fg-band__k"><span>Normal</span><span>Slightly high</span><span>High</span></p>' +
+      '<p class="fg-band__t">Normal is below 120/80. ' + (band === 'Normal' ? 'Yours is within it.' : 'Yours is just above it.') + '</p></div>');
+    if (rng) rng.replaceWith(bar); else top.after(bar);
+    var ch = c.querySelector('.j-trv__ch');
+    if (ch) ch.before(el('<div class="fg-seg" role="tablist"><span class="is-on" role="tab" onclick="this.parentNode.querySelectorAll(\'span\').forEach(function(x){x.classList.toggle(\'is-on\',x===this)},this)">Week</span>' +
+      '<span role="tab" onclick="this.parentNode.querySelectorAll(\'span\').forEach(function(x){x.classList.toggle(\'is-on\',x===this)},this)">Month</span>' +
+      '<span role="tab" onclick="this.parentNode.querySelectorAll(\'span\').forEach(function(x){x.classList.toggle(\'is-on\',x===this)},this)">3 months</span></div>'));
+    var TAGS = ['Stressed', 'Had coffee', '', 'Just moved'];
+    [].forEach.call(c.querySelectorAll('.j-raw tbody tr'), function (tr, k) {
+      var td = tr.querySelector('td'); if (td && TAGS[k]) td.appendChild(el('<span class="fg-tag">' + TAGS[k] + '</span>'));
+    });
+  }
+
+  /* every reading history (tr-*) gets the top bar with Help (Figma 02 top
+     bar, 22) */
+  function trHead(c) {
+    var nav = c.querySelector('.u-body > .j-trv__nav'), un = c.querySelector('.u-body > .u-nav');
+    if (!nav || !un || c.querySelector('.fg-trhd')) return;
+    var hd = el('<div class="j-hd fg-trhd"></div>');
+    nav.before(hd); hd.appendChild(nav); hd.appendChild(un);
+    nav.classList.add('j-back');
+    var acts = nav.querySelector('.j-trv__acts'); if (acts) acts.remove();
+    un.appendChild(el('<span class="j-help" data-tap="sheet:help3">Help</span>'));
+  }
+
+  /* 23 Month report: a written summary first, Share with your doctor, the
+     four measures as averages with their usual range and a green dot when
+     normal, and What we collected at the bottom */
+  var KEEP = ['Blood pressure', 'Weight', 'Resting heart rate', 'Highest heart rate'];
+  function report(c) {
+    var rps = c.querySelector('.j-rps'), rpad = c.querySelector('.j-rpad');
+    if (!rps || !rpad || c.querySelector('.fg-sum')) return;
+    var val = {};
+    [].forEach.call(rps.querySelectorAll('.j-rps__t'), function (t) {
+      var k = (t.querySelector('em') || {}).textContent || '', b = t.querySelector('b'), i = t.querySelector('i');
+      if (KEEP.indexOf(k) < 0) { t.remove(); return; }
+      var v = b && b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '';
+      val[k] = v;
+      t.querySelector('em').textContent = k + ' · average';
+      if (i) i.textContent = 'Usual range ' + i.textContent.trim();
+      var bp = /^(\d+)\/(\d+)$/.exec(v), ok = false;
+      if (k === 'Blood pressure' && bp) ok = +bp[1] < 120 && +bp[2] < 80;
+      if (k === 'Resting heart rate' && /^\d+$/.test(v)) ok = +v >= 50 && +v <= 100;
+      if (ok) t.appendChild(el('<u class="fg-db__st fg-db__ok"><s class="fg-dot" aria-hidden="true"></s>Normal</u>'));
+    });
+    [].forEach.call(c.querySelectorAll('.j-rpm'), function (m) {
+      var k = (m.querySelector('.j-rpm__h b') || {}).textContent || '';
+      if (KEEP.indexOf(k) < 0) m.remove();
+    });
+    var felt = c.querySelector('.j-rpq2'); if (felt) felt.remove();
+    var who = c.querySelector('.j-rpwho');
+    var tip = who && who.nextElementSibling && who.nextElementSibling.classList.contains('j-spot__tip') ? who.nextElementSibling : who;
+    var m = (c.querySelector('.u-nav b') || {}).textContent || '', n = (/Month (\d+)/.exec(m) || [])[1] || '1';
+    var wt = parseFloat(val['Weight']) || 0, bpOk = /^(\d+)\/(\d+)$/.exec(val['Blood pressure'] || '');
+    var sum = el('<div class="fg-sum"><b>Your ' + (n === '1' ? 'first' : n === '2' ? 'second' : 'third') + ' month</b><p>You finished the month without missing a day. Your blood pressure averaged ' + (val['Blood pressure'] || '') +
+      (bpOk && +bpOk[1] < 120 && +bpOk[2] < 80 ? ', which is in the normal range,' : ',') + ' and your weight held steady at about ' + Math.round(wt) + ' lb. Your resting heart rate averaged ' + (val['Resting heart rate'] || '') + ' bpm.' +
+      (n === '3' ? '' : ' Next month’s report will show how these change over time.') + '</p></div>');
+    var share = el('<div class="fg-share"><span class="u-btn u-btn--ghost fg-share__b" role="button" data-tap="sheet:rp.share">Share with your doctor</span><p>You choose exactly who gets it. Print or send to MyChart.</p></div>');
+    if (tip) { tip.after(sum); sum.after(share); }
+    var k = c.querySelector('.j-rpk'), ft = c.querySelector('.j-rpft');
+    if (k && ft) { ft.before(k); ft.before(rpad); }
+    var sh = c.querySelector('.j-rpsh'); if (sh) { var st = sh.nextElementSibling; sh.remove(); }
+    var ico = c.querySelector('.j-rp__sh'); if (ico) ico.remove();
+  }
+
   window.ptScreen = function (id, html) {
     html = prev(id, html);
     if (typeof html !== 'string') return html;
@@ -192,6 +368,11 @@
     if (html.indexOf('j-step__t') >= 0) html = edit(html, step);
     if (html.indexOf('j-cks--ring') >= 0) html = edit(html, today);
     if (html.indexOf('j-road2') >= 0) html = edit(html, roadmap);
+    if (html.indexOf('j-dbs') >= 0) html = edit(html, vitals);
+    if (html.indexOf('j-yd__ts') >= 0) html = edit(html, bpDone);
+    if (html.indexOf('j-rpad') >= 0) html = edit(html, report);
+    if (/^tr-/.test(base)) html = edit(html, trHead);
+    if (base === 'tr-bp') html = edit(html, bpTrend);
     return html;
   };
 })();
