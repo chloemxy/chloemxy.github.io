@@ -325,7 +325,6 @@ const JR_NOTES = {
     '1D': [{ s: '6 of 7', t: 'reported an operational failure in a past study, like sync failures nobody noticed.' }],
   },
   3: {
-    'v2-3-streak': [{ q: 'When you’re having to do something every day… I’m a teacher, I’m gonna get an F, you know?', who: 'Participant, 41' }],
     'v2-3-community': [{ q: 'It would be cool to have… a forum or something, where people can maybe talk about their symptoms.', who: 'Participant, 36' }],
     'v2-3-badges': [{ q: 'Here’s a sticker. What am I gonna do with a sticker?', who: 'Participant, 53' }],
     'v2-3-tally': [{ q: 'Tracking your own progress, whether it be you’ve completed day 14 of 28… more so than earning a badge or anything. I don’t care about that.', who: 'Participant, 41' }],
