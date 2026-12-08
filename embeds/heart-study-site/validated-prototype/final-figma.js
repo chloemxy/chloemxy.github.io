@@ -54,6 +54,42 @@
     '#pt .fg-seg span.is-on { background: #fff; color: var(--purple, #0F766E); font-weight: 600; }',
     '#pt .fg-tag { display: block; width: max-content; margin-top: 2px; padding: 1px 6px; border-radius: 99px; background: var(--lavender-soft, #E6F4F1); color: var(--purple, #0F766E); font-size: 8px; }',
     '#pt .fg-trhd { margin-bottom: 4px; }',
+    /* Help, Settings and Refer */
+    '#pt .fg-acc__b { display: none; } #pt .is-open + .fg-acc__b { display: block; }',
+    '#pt .fg-acc { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; }',
+    '#pt .fg-acc > b { flex: 1; color: var(--ink); } #pt .fg-acc.is-open > b { color: var(--purple); }',
+    '#pt .fg-acc .j-chev, #pt .fg-trow .j-chev { margin-left: auto; flex: none; }',
+    '#pt .fg-acc.is-open > .j-chev.is-down, #pt .fg-refer.is-open .j-chev.is-down { transform: rotate(-90deg); }',
+    '#pt .fg-acc--ref { margin: 4px -10px 0; padding: 8px 10px; border-radius: 10px; background: var(--lavender-soft); align-items: flex-start; }',
+    '#pt .fg-acc--ref > i svg { width: 16px; height: 16px; display: block; }',
+    '#pt .fg-acc--ref > span { flex: 1; display: flex; flex-direction: column; gap: 1px; } #pt .fg-acc--ref b { color: var(--ink); } #pt .fg-acc--ref em { font-style: normal; color: var(--ink-2); }',
+    '#pt .fg-acc--ref.is-open { border-radius: 10px 10px 0 0; }',
+    '#pt .fg-acc__b { padding: 0 0 8px; }',
+    '#pt .fg-sub { margin: 8px 0 2px; color: var(--ink-2); font-weight: 600 !important; }',
+    '#pt .fg-selr { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; color: var(--ink); }',
+    '#pt .fg-sel { font: inherit; font-size: 10px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }',
+    '#pt .fg-trow { display: flex; align-items: center; padding: 7px 0; cursor: pointer; } #pt .fg-trow b { color: var(--ink); }',
+    '#pt .fg-hsearch { margin-bottom: 8px; }',
+    '#pt .fg-reach { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }',
+    '#pt .fg-reach .j-co { margin: 0 0 6px !important; }',
+    '#pt .fg-call { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 6px; } #pt .fg-call i svg { width: 15px; height: 15px; fill: var(--purple); display: block; }',
+    '#pt .fg-call span { display: flex; flex-direction: column; gap: 1px; } #pt .fg-call b { color: var(--ink); font-weight: 400 !important; } #pt .fg-call em { font-style: normal; color: var(--ink-2); }',
+    '#pt .fg-unwell { margin: 4px 0 0; color: var(--ink-2); }',
+    '#pt .fg-rf__k { margin: 8px 0 4px; padding-bottom: 5px; border-bottom: 1px dashed var(--line); } #pt#pt .fg-rf__k { font-size: 12px !important; font-weight: 600 !important; color: var(--ink); }',
+    '#pt .fg-rf .fg-pr { align-items: start; } #pt .fg-rf .fg-pr i { padding-top: 1px; }',
+    '#pt .fg-acc--ref + .fg-acc__b { margin: 0 -10px; padding: 0 10px 10px; border-radius: 0 0 10px 10px; background: var(--lavender-soft); }',
+    '#pt .fg-acc--ref + .fg-acc__b .fg-rf__k { margin-top: 2px; border-top: 1px solid rgba(0,0,0,.06); padding-top: 8px; border-bottom: 0; }',
+    '#pt .fg-mail { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }',
+    '#pt .fg-mail input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 10px; background: transparent; color: var(--ink); }',
+    '#pt .fg-mail button { border: 0; border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 10px; font-weight: 600; background: var(--purple); color: #fff; cursor: pointer; }',
+    '#pt .fg-mail button:disabled { background: transparent; color: #A1A1A6; cursor: default; }',
+    '#pt .fg-rf__h { margin: 4px 0 0; color: var(--ink-2); }',
+    '#pt .fg-sent { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; } #pt .fg-sent[hidden] { display: none; }',
+    '#pt .fg-sent i svg { width: 16px; height: 16px; fill: none; stroke: var(--purple); stroke-width: 1.8; display: block; }',
+    '#pt .fg-sent span { display: flex; flex-direction: column; gap: 2px; } #pt .fg-sent b { color: var(--ink); } #pt .fg-sent u { text-decoration: none; } #pt .fg-sent em { font-style: normal; color: var(--ink-2); }',
+    '#pt .fg-sent a { color: var(--purple); font-weight: 600; cursor: pointer; margin-top: 3px; }',
+    '#pt .fg-rf--today { margin: -8px 0 6px; padding: 2px 9px 10px; border-radius: 0 0 10px 10px; background: var(--lavender-soft); }',
+    '#pt .fg-refer.is-open { margin-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }',
     /* Impact and the example report */
     '#pt .fg-ps__s--rule { margin: 3px 0 4px; padding: 0; height: 0; }',
     '#pt .fg-pr[role="button"] { cursor: pointer; }',
@@ -653,6 +689,98 @@
       '<div class="fg-exr__f"><b>What it found</b><p>Night readings were the most accurate. Night data was cleaner than daytime data, so patch weeks mattered most.</p></div></div>', 1, 'fg-ex-scr');
   }
   try { exampleScreen(); } catch (e) {}
+
+  /* 31 Help: topics that open their own panel, questions that expand in
+     place, and who to reach at the foot. 32 Settings: rows that expand in
+     place, Display and accessibility, Refer a friend, the study group at
+     the foot. 30b Refer on Today opens an email field in place */
+  function V(n) { return { gCallF: typeof gCallF !== 'undefined' ? gCallF : '', mHelp: typeof mHelp !== 'undefined' ? mHelp : '', mSettings: typeof mSettings !== 'undefined' ? mSettings : '', gRefer: typeof gRefer !== 'undefined' ? gRefer : '', cBand: typeof cBand !== 'undefined' ? cBand : '', gCal: typeof gCal !== 'undefined' ? gCal : '', mMedal: typeof mMedal !== 'undefined' ? mMedal : '' }[n] || ''; }
+  var CHEVD = '<svg class="j-chev is-down" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.6 1.8 6.8 5 3.6 8.2"></path></svg>';
+  function cutCo(h) { return h.replace(/<div class="j-cop">[\s\S]*$/, ''); }
+  function grpCo() { return cutCo(groupCard()).replace('j-co__msg"', 'j-co__msg fg-msg--fill"'); }
+  function drCo() { return cutCo(drCard()).replace('<em>Study cardiologist</em>', '<em>Dr. Maya Okafor</em><em>Health questions</em>').replace('<b>Dr. Maya Okafor</b>', '<b>Study cardiologist</b>'); }
+  function reach() {
+    return '<div class="fg-reach"><p class="j-helps__k">Still stuck? Reach a person</p>' + grpCo() + drCo() +
+      '<div class="fg-call"><i>' + V('gCallF') + '</i><span><b>Call from your own phone</b><em>The study phone can’t call. Dial (617) 555-0142 and leave a voicemail.</em></span></div>' +
+      '<p class="fg-unwell">Feeling unwell? Call your doctor or 911. The study group can’t give medical advice.</p></div>';
+  }
+  var TOPICS = {
+    dev: ['Devices', [
+      ['Bracelet', [['bracelet sync phone', 'My bracelet isn’t syncing', '<p>Keep your phone within about 30 feet, with the app open, for a minute.</p>', '<span class="j-st__a" data-tap="view:ts-1">Try the 3 quick steps</span>']]],
+      ['Patch', [['patch light green', 'My patch light isn’t green', '<p>Press its button until the light turns green. Still not green after a minute? Message the study group.</p>'],
+        ['patch itchy itch skin', 'My patch feels itchy', '<p>Some itching is common. Press the edges down. If the skin turns red, message the study group.</p>']]],
+      ['Blood pressure cuff', [['blood pressure cuff reading failed error', 'My blood pressure reading failed', '<p>Check the cuff is snug on your bare upper arm. Sit still and quiet, then try again.</p>']]],
+      ['Scale', [['scale sync weight', 'My scale isn’t syncing', '<p>Step on barefoot with the phone nearby, and wait until the number stops flashing.</p>']]]]],
+    read: ['Readings', [['Daily readings', [['miss missed day reading streak', 'What if I miss a day?', '<p>Nothing you have already sent is lost. Pick up again the next day.</p>']]]]],
+    pay: ['Payments', [['Check-ins', [['paid payment money', 'When do I get paid?', '<p>After patch week and after each check-in, on days 30, 60 and 90.</p>']]],
+      ['Points', [['points tier lose', 'Can I lose points or a tier?', '<p>No. Your points never go down, so you can’t lose a tier.</p>', '<span class="j-st__a" data-tap="view:res.16A">See your points</span>']]]]],
+    priv: ['Privacy and data', [['Your data', [['data privacy share who', 'Who can see my data?', '<p>Only the study team, for this study.</p>']]]]]
+  };
+  function topicSheet(k, openQ) {
+    var t = TOPICS[k];
+    return sheet('<p class="j-sh__k"><span class="j-sh__bk" data-tap="sheetback" role="button" aria-label="Back">' + (typeof chev === 'function' ? chev() : '') + '</span>' + t[0] + '</p><div class="fg-hscroll">' +
+      t[1].map(function (gp) {
+        return '<p class="j-helps__k">' + gp[0] + '</p><div class="j-helps j-faqs">' + gp[1].map(function (q) {
+          var h = faq(q[0], q[1], q[2], q[3] || '');
+          return q[1] === openQ || (t[1].length === 1 && gp[1].length === 1) ? h.replace('j-fix j-faq', 'j-fix j-faq is-open') : h;
+        }).join('') + '</div>';
+      }).join('') + (openQ ? '<p class="j-helps__k">From Community</p><div class="j-lcm__t j-hs2__th" data-tap="view:v2-3-community"><span><b>Anyone else itchy under the patch?</b><em>Quiet Heron · 12 replies</em></span>' + CHEVR + '</div>' : '') +
+      '</div>' + reach());
+  }
+  function acc(title, body, cls) {
+    return '<div class="fg-acc' + (cls ? ' ' + cls : '') + '" data-tap="toggle" role="button"><b>' + title + '</b>' + CHEVD + '</div><div class="fg-acc__b">' + body + '</div>';
+  }
+  function tgl(t, s, on) { return '<div class="j-tgl' + (on ? ' is-open' : '') + '" data-tap="toggle" role="switch" aria-checked="' + !!on + '"><span><b>' + t + '</b>' + (s ? '<em>' + s + '</em>' : '') + '</span><i aria-hidden="true"></i></div>'; }
+  function sel(label, opts) { return '<label class="fg-selr"><span>' + label + '</span><select class="fg-sel">' + opts.map(function (o) { return '<option>' + o + '</option>'; }).join('') + '</select></label>'; }
+  function referBody() {
+    function r(ic, t, s) { return '<div class="fg-pr"><i>' + ic + '</i><span><b>' + t + '</b><em>' + s + '</em></span><s></s></div>'; }
+    return '<div class="fg-rf"><div class="fg-rf__form"><p class="fg-rf__k">What your friend will read</p>' +
+      r(V('cBand'), 'What they’d do', 'Wear a bracelet, take a blood pressure and weight reading each day, and answer short questionnaires.') +
+      r(V('gCal'), 'How long it lasts', '90 days, with check-ins at day 30, 60 and 90.') +
+      r(V('mMedal'), 'What they’d get', 'Payment for each check-in, and devices to keep as they earn points.') +
+      mailRow() + '</div>' + sentRow() + '</div>';
+  }
+  function mailRow() { return '<p class="fg-mail"><input type="email" placeholder="Friend’s email address" aria-label="Friend’s email address" oninput="fgRef(this)" onkeydown="if(event.key===\'Enter\')fgRef(this,1)"><button type="button" disabled onclick="fgRef(this,1)">Send</button></p>'; }
+  function sentRow() { return '<div class="fg-sent" hidden><i>' + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></svg>' + '</i><span><b>Sent to <u></u></b><em>Your friend can read about the study and decide for themselves.</em><a role="button" onclick="fgRef(this,2)">Send to someone else</a></span></div>'; }
+  window.fgRef = function (x, act) {
+    var box = x.closest('.fg-rf'); if (!box) return;
+    var inp = box.querySelector('input'), btn = box.querySelector('.fg-mail button'), ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value.trim());
+    if (act === 2) { inp.value = ''; btn.disabled = true; box.querySelector('.fg-sent').hidden = true; box.querySelector('.fg-rf__form').hidden = false; inp.focus(); return; }
+    btn.disabled = !ok;
+    if (act === 1 && ok) { box.querySelector('.fg-sent u').textContent = inp.value.trim(); box.querySelector('.fg-rf__form').hidden = true; box.querySelector('.fg-sent').hidden = false; }
+  };
+  function sheets() {
+    if (typeof UI2X === 'undefined' || typeof sheet !== 'function' || typeof faq !== 'function') return;
+    UI2X.help3 = sheet('<p class="j-sh__k">' + V('mHelp') + 'Help</p><div class="fg-hscroll">' +
+      '<div class="j-hs2 fg-hsearch" role="search" aria-label="Search help">' + (typeof gSearchH !== 'undefined' ? gSearchH : '') + '<em>Search help</em></div>' +
+      '<p class="j-helps__k">Browse by topic</p>' +
+      [['dev', 'Devices'], ['read', 'Readings'], ['pay', 'Payments'], ['priv', 'Privacy and data']].map(function (t) { return '<div class="fg-trow" role="button" data-tap="swap:fg.h.' + t[0] + '"><b>' + t[1] + '</b>' + CHEVR + '</div>'; }).join('') +
+      '</div>' + reach());
+    Object.keys(TOPICS).forEach(function (k) { UI2X['fg.h.' + k] = topicSheet(k); });
+    /* Day 6 keeps the interview's itchy-patch task: Help opens on Devices
+       with the itchy answer open and the Community thread under it */
+    UI2X.help6 = topicSheet('dev', 'My patch feels itchy');
+    var rem = (typeof setTime === 'function' ? setTime('bp', 'BP and weight', '20:00') : '') +
+      '<p class="fg-sub">Questionnaires</p>' + (typeof setDays === 'function' ? setDays('q-days', 'Questionnaire days') : '') + (typeof setTime === 'function' ? setTime('q-time', 'Questionnaire time', '08:00') : '') +
+      '<p class="fg-sub">Check-ins and follow-ups</p>' + tgl('Check-ins', 'Mostly in week one', true) + tgl('Remind me again', 'An hour later if a task is still open', true);
+    UI2X.settings3 = sheet('<p class="j-sh__k">' + V('mSettings') + 'Settings</p><div class="fg-hscroll">' +
+      acc('Reminders', rem) +
+      acc('Notifications', tgl('On this phone', '', true) + tgl('By email', '', false)) +
+      acc('Quiet hours', (typeof setTime === 'function' ? setTime('sleep-from', 'Silent from', '22:00') + setTime('sleep-to', 'Until', '07:00') : '')) +
+      acc('Display and accessibility', sel('Text size', ['Default', 'Large', 'Largest']) + sel('Dark mode', ['Match phone', 'On', 'Off']) + sel('Language', ['English', 'Español']) + tgl('App reads screens aloud', '', false)) +
+      '<div class="fg-acc fg-acc--ref" data-tap="toggle" role="button"><i>' + V('gRefer') + '</i><span><b>Know someone with a heart condition?</b><em>Send them the study page by email</em></span>' + CHEVD + '</div><div class="fg-acc__b">' + referBody() + '</div>' +
+      '</div><div class="fg-reach"><p class="j-helps__k">Thinking of leaving the study?</p>' + grpCo() + '</div>');
+  }
+  try { sheets(); } catch (e) { if (window.console) console.warn('final-figma sheets', e); }
+  /* 30b: Refer on Today opens the email field in place */
+  function referToday(c) {
+    var r = c.querySelector('.fg-refer');
+    if (!r || r.nextElementSibling && r.nextElementSibling.classList.contains('fg-acc__b')) return;
+    r.setAttribute('data-tap', 'toggle');
+    var u = r.querySelector('u'); if (u) u.innerHTML = CHEVD;
+    var b = el('<div class="fg-acc__b fg-rf--today"><div class="fg-rf"><div class="fg-rf__form">' + mailRow() + '<p class="fg-rf__h">They’ll get the study page and decide for themselves.</p></div>' + sentRow() + '</div></div>');
+    r.after(b);
+  }
   function exChip(c) {
     var nv = c.querySelector('.u-nav'); if (!nv || nv.querySelector('.fg-exchip')) return;
     var sp = nv.querySelector(':scope > span:last-child'); if (sp && !sp.textContent.trim()) sp.remove();
@@ -677,6 +805,7 @@
     if (html.indexOf('j-cm__tabs') >= 0) html = edit(html, community);
     if (html.indexOf('j-imp__card') >= 0) html = edit(html, impact);
     if (html.indexOf('fg-ex-scr') >= 0) html = edit(html, exChip);
+    if (html.indexOf('fg-refer') >= 0) html = edit(html, referToday);
     if (/^tr-/.test(base)) html = edit(html, trHead);
     if (base === 'tr-bp') html = edit(html, bpTrend);
     return html;
