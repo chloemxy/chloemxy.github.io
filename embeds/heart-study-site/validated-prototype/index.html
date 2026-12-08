@@ -1,417 +1,1750 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script>/* served from a folder of another site: its files are beside this page */ if (/^\/validated-prototype(\/|$)/.test(location.pathname)) document.write('<base href="/validated-prototype/">');</script>
-<script>
-/* the phone fills the window beside or under the timeline: as tall as it allows, never
-   wider (the phone is drawn at 246 x 517). Set here, before anything draws, so
-   the phone opens at its full size rather than growing into it */
-(function () {
-  var size = function () {
-    /* wide: the timeline (272px) and a 48px gap sit beside the phone, which
-       takes the window's full height; narrow: the timeline sits above it */
-    var side = window.matchMedia('(min-width: 760px)').matches;
-    var z = side ? Math.min((window.innerHeight - 48) / 530, (window.innerWidth - 64 - 272 - 48) / 252, 2.4)
-      : Math.min((window.innerHeight - 56 - 208) / 530, (window.innerWidth - 32) / 252, 2.2);
-    document.documentElement.style.setProperty('--pp-z', Math.max(.5, z).toFixed(3));
-  };
-  size();
-  window.addEventListener('resize', size);
-})();
-</script>
-<script>
-/* every visit starts on day 1, not on the screen the last one ended on */
-try { sessionStorage.removeItem('pt-at:' + location.pathname); } catch (e) {}
-</script>
-<title>Validated Prototype · Heart Study</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="app/styles.css">
-<link rel="stylesheet" href="app/concepts.css">
-<link rel="stylesheet" href="app/prototype-v05.css">
-<link rel="stylesheet" href="app/theme-demo/study-theme.css">
-<link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="/assets/fonts/fonts.css">
-  <style>#pt#pt .j-steps6--rcpt li span{white-space:normal!important;flex:1 1 auto;min-width:0}#pt#pt .j-steps6--rcpt li em{flex:none}.j-wel-scr .u-body{overflow:hidden!important}.j-dbv__bars i:not(.is-goal),.j-dbv__trk s,.j-dbv__seg s.is-in{box-shadow:inset 0 0 0 1px var(--purple)}</style>
-</head>
-<body class="pp is-loading">
+<html class="staticrypt-html" lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Chloe Ma — Portfolio</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#efe4d1" />
+        <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+        <script>
+          // The password lasts as long as the browser is open: StatiCrypt keeps
+          // it in localStorage, and a session cookie (no expiry, so the browser
+          // drops it on closing) says this visit already let it in. Refreshes
+          // and new tabs keep it; a new browser session starts at the password again.
+          try {
+            if (!/(?:^|;\s*)pf_in=1/.test(document.cookie)) {
+              localStorage.removeItem("staticrypt_passphrase");
+              localStorage.removeItem("staticrypt_expiration");
+            }
+          } catch (e) {}
+        </script>
+        <script>
+          // On the way into hi-fi (the password page left a note): put its
+          // picture of the doors up now, before the stylesheets and fonts below
+          // can hold the first paint back, so they never vanish between pages.
+          // Hi-fi's own page does the same, and takes them down once its 3D
+          // doors are ready behind.
+          (function () {
+            try {
+              if (!/\/hifi\//.test(location.pathname) || !localStorage.getItem("staticrypt_passphrase")) return;
+              var held = sessionStorage.getItem("portfolio.enter");
+              if (!held || held.charAt(0) !== "<") return;
+              var hold = document.createElement("div");
+              hold.id = "gate-hold";
+              hold.style.cssText = "position:fixed;inset:0;z-index:700;pointer-events:none";
+              hold.innerHTML = held;
+              document.documentElement.appendChild(hold);
+              document.documentElement.style.background = "#d8c3a2";
+              // the top bar stays above them, whatever its page's own styles say
+              var keep = document.createElement("style");
+              keep.textContent = ".bar, .site-bar { z-index: 800 !important; }";
+              document.head.appendChild(keep);
+            } catch (e) {}
+          })();
+        </script>
+        <link rel="stylesheet" href="/tokens.css?v=20261208152724" /><link rel="stylesheet" href="/bar.css?v=20261208152724" />
 
-<main class="pp-main">
-<!-- the timeline: which day of the study the phone is on (timeline.js) -->
-<nav class="pp-time" id="pp-time" aria-label="Study timeline"></nav>
-<!-- an empty, hidden map: the prototype's script hangs off it -->
-<div class="jr-link" aria-hidden="true"><svg class="jr-wires" id="jr-wires"></svg><div class="jr"></div></div>
-<!-- the prototype: the app on a phone, tapped through as a participant would -->
-<dialog class="pt" id="pt" aria-labelledby="pt-title">
-  <div class="pt__head">
-    <div>
-      <p class="eyebrow" id="pt-eyebrow"></p>
-      <h2 id="pt-title"></h2>
-      <nav class="pt__map" id="pt-map"></nav>
-    </div>
-    <div class="pt__tools">
-      <button type="button" class="pt__re pt__skip pt__end" id="pt-end" title="Jump to the end of this moment" hidden>Skip to end</button>
-      <button type="button" class="pt__re pt__skip" id="pt-skip" title="Skip the wait on this screen" disabled hidden>Skip ⏭</button>
-      <button type="button" class="pt__re" id="pt-hl" aria-pressed="true">Hide highlights</button>
-      <button type="button" class="pt__re" id="pt-re" title="Restart this screen" hidden>↺ Restart</button>
-      <button type="button" class="pt__x" id="pt-x" aria-label="Close" hidden>✕</button>
-    </div>
-  </div>
-  <div class="pt__body">
-    <div class="pt__stage">
-      <div class="cn-ph pt__phone" id="pt-phone" role="button" tabindex="0" aria-label="Next screen"></div>
-    </div>
-    <div class="pt__pager">
-      <button type="button" class="pt__nav pt__nav--skip pt__nav--skipb" id="pt-sprev" aria-label="Previous moment" title="Back to the previous moment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3.2v9.6L6.6 8z"/><rect x="3.4" y="3.2" width="2" height="9.6" rx=".6"/></svg><span>Earlier</span></button>
-      <button type="button" class="pt__nav pt__nav--prev" id="pt-prev" aria-label="Back a step" title="Back a step">←</button>
-      <div class="pt__dots" id="pt-dots" role="group" aria-label="Moments"></div>
-      <button type="button" class="pt__nav pt__nav--next" id="pt-next" aria-label="Next step" title="Next step">→</button>
-      <button type="button" class="pt__nav pt__nav--skip" id="pt-snext" aria-label="Next moment" title="Skip ahead to the next moment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2v9.6L9.4 8z"/><rect x="10.6" y="3.2" width="2" height="9.6" rx=".6"/></svg><span>Later</span></button>
-    </div>
-    <aside class="pt__side">
-      <p class="jr-card__k" id="pt-when" hidden></p>
-      <p class="pt__scene" id="pt-scene" aria-live="polite" hidden></p>
-      <div class="pt__ev">
-        <div class="pt__ins"><p class="pt__opp" id="pt-opp"></p></div>
-        <div class="pt__notes" id="pt-notes" hidden></div>
-      </div>
-    </aside>
-    <div class="pt__right">
-      <ul class="pt__pts" id="pt-points" hidden></ul>
-      <div class="pt__feat" id="pt-feat"></div>
-    </div>
-  </div>
-</dialog>
-</main>
+        <style>
+            /* The way in: the hi-fi scene's stained glass doors (plywood leaves
+               glazed with the illustration's three panels, floral sidelights), as
+               its own camera shows them. As the page loads, each piece of glass
+               lights up in colour; then the password, at the foot of the doors.
+               The right one opens the site, whose doors slide apart onto the shelf
+               wall. (The old dark intro
+               is kept in archive/loading-dark.html.) */
+            :root {
+                --paper: #efe4d1;
+                --ink: #2b231c;
+                --body: rgba(43, 35, 28, 0.76);
+                --mute: rgba(43, 35, 28, 0.6);
+                --hair: rgba(43, 35, 28, 0.14);
+                --border: rgba(43, 35, 28, 0.34);
+                --error: #a3341f;
+                --u: 48px;             /* one tile of the password field */
+                --navy: #2f3b5c;       /* the painted signs' blue */
+                --glaze-go: #c2683f;   /* the terracotta of the pots */
 
-<script src="app/concepts-ui.js"></script>
-<script src="app/prototype-v05-ui.js"></script>
-<script src="app/prototype-v05.js"></script>
-<script src="app/theme-demo/type-scale.js"></script>
-<script src="app/theme-demo/pr-transform.js"></script>
-<script src="app/theme-demo/theme-demo-v05.js"></script>
-<script>
-/* the themed phone draws on the first change to the screen: make one now */
-document.getElementById('pt-phone').setAttribute('data-ready', '1');
-</script>
-<script src="app/images.js"></script>
-<script src="timeline.js"></script>
-<script src="final-figma.js"></script>
-<!-- The final prototype staged as a figure on the case study (heart-study.html,
-     What We Heard): opened with ?fig it shows only the timeline and the
-     phone in the final design, on the case study's own colour.
-     tools/heart-study-site.py adds this to validated-prototype/index.html (Chloe, 7 Dec 2026). -->
-<script>
-/* the concept prototypes' highlights stay off here, on every visit: this page
-   hides their notes, so with Fig. 01's Show highlights left on (the same
-   browser setting) the screens only dimmed, with nothing to read (Chloe, 7 Dec 2026) */
-(function () {
-  var dlg = document.getElementById('pt');
-  if (!dlg) return;
-  dlg.classList.add('no-spot');
-  new MutationObserver(function () { if (!dlg.classList.contains('no-spot')) dlg.classList.add('no-spot'); })
-    .observe(dlg, { attributes: true, attributeFilter: ['class'] });
-})();
-(function () {
-  if (!/[?&]fig\b/.test(location.search)) return;
-  var root = document.documentElement, dlg = document.getElementById('pt');
-  root.classList.add('is-fig');
-  /* the final design only: the theme's phone, without the pre-theme one beside it */
-  if (dlg) dlg.classList.add('td-hide-before');
-  new MutationObserver(function () { if (!dlg.classList.contains('td-hide-before')) dlg.classList.add('td-hide-before'); })
-    .observe(dlg, { attributes: true, attributeFilter: ['class'] });
-  /* &day=N opens on that stop of the timeline (0 is Day 1), for the poster */
-  var day = /[?&]day=(\d+)/.exec(location.search);
-  /* no waiting on load: the live site's password page writes this page in
-     after its load has fired, so a load listener never runs there */
-  var t0 = Date.now();
-  if (day) (function pick() {
-    var b = document.querySelector('.pp-time__stop[data-k="' + day[1] + '"]');
-    if (b && document.body && !document.body.classList.contains('is-loading')) return setTimeout(function () { b.click(); }, 200);
-    if (Date.now() - t0 < 15000) setTimeout(pick, 100);
-  })();
-})();
-</script>
-<!-- What changed after round two (Chloe, 7 Dec 2026): each part of the phone
-     that changed because of the November tests gets a line out to a note beside the phone, like Fig. 01's highlights but with no dim.
-     Checked against the round two screens (assets/r2-screens): a ? icon, the
-     report behind a lock, numbers with no words, a plain renew question. -->
-<script>
-(function () {
-  if (!/[?&]fig\b/.test(location.search)) return;
-  /* [part, what changed, how many testers, what they did, what one said]:
-     the count, finding and quote as on the case study's round two cards */
-  var NOTES = [
-    ['.pr-tbar__i[aria-label="Help"]', 'Help is a word now, not a question mark', '5 of 10', 'didn’t find the help button on their own', 'That question mark did not equate with me thinking, how do I find out what to do about this?'],
-    ['.fg-time', 'One sentence for the time, in place of the chart', '', 'Several testers misread the time chart', '40 minutes doing what?'],
-    ['.fg-wear', 'What you wear sits apart from what you do', '', 'With devices and tasks mixed, several thought BP and weight were recorded automatically', ''],
-    ['.fg-every', 'The bracelet says “Every day”, not “30 days”', '', '“30 days” made testers think the bracelet stops after a month', ''],
-    ['.fg-group', 'One study group card, with who replies and how fast', '', 'The contact changed between screens, and testers asked who the study group is and how fast they reply', ''],
-    ['.fg-steptitle', 'What to do is the large title, the step count sits below', '', 'What to do matters more than progress, which the step bar already shows', ''],
-    ['.fg-chips > :first-child', 'Streak and points sit under the day count', '', 'Testers couldn’t tell what the numbers or the flame meant', ''],
-    ['.fg-pts', 'The points chip shows how far to the next tier', '', 'Testers didn’t know what points were for', ''],
-    ['.fg-err', 'A sync problem leads Today, with Fix it', '6 of 9', 'tapped Fix straight away when the bracelet wouldn’t sync', 'I would tap on Fix. That would be my first go-to.'],
-    ['.fg-report', 'The month’s report leads Today the day it’s ready', '7 of 10', 'want to see what the study found', 'You feel like you contributed something.'],
-    ['.fg-gets', 'What continuing gets you, before you answer', '5 of 10', 'asked what they’d get before agreeing to continue', ''],
-    ['.fg-ask', 'Questions go to the study team from here', '', 'Some wanted to talk it over first', ''],
-    ['.fg-tasks', 'Today’s tasks first, what’s done and sent below', '', 'One tester didn’t want extra tasks, or to wonder what was sent', ''],
-    ['.fg-impact', 'Impact is a line, not a task', '', 'One tester mistook Impact for a task', ''],
-    ['.fg-m3', 'The month 3 banner links to earlier reports', '', 'One tester expected to find past reports from the banner', ''],
-    ['.fg-dot', 'Readings have names, and a green dot when in range', '6 of 10', 'asked for normal ranges or an explanation of their readings', 'It’s giving me data, but it’s not explaining the data to me.'],
-    ['.fg-qotd', 'Trivia is now Question of the day', '', 'One tester thought trivia was a required survey', ''],
-    ['.fg-refer', 'Refer a friend sits on Today', '5 of 10', 'missed Refer when it was in Library', ''],
-    ['.fg-day', 'One count: Day 1 of 90', '', 'Two progress counts were confusing', ''],
-    ['.fg-patchrow', 'Patch and bracelet are separate rows, with when the patch comes off', '', 'Testers didn’t know when the patch comes off or what ECG means', ''],
-    ['.fg-wk24 .j-chev', 'Rows that open show a ⌄', '', 'Two testers weren’t sure what was tappable', ''],
-    ['.fg-bpok .fg-pill', 'A Normal pill and this week’s average, in place of the change since yesterday', '', 'The arrows confused people, and one tester wanted to know at a glance if a reading is normal', ''],
-    ['.fg-bad-tile', 'The heart rate tile says it isn’t syncing, with Fix it', '', 'A missing reading should explain itself where people check their numbers', ''],
-    ['.fg-hist', 'A day-by-day history row', '', 'Two testers wanted to look back at any day', ''],
-    ['.fg-band', 'Each reading sits on a Normal, Slightly high, High bar', '', 'People wanted to know if their blood pressure is OK', ''],
-    ['.fg-seg', 'A Week, Month, 3 months switch', '', 'Two testers wanted longer trends', ''],
-    ['.fg-tag', 'Readings say what you were doing', '', 'Two testers wanted context for each reading', ''],
-    ['.fg-sum', 'A short written summary at the top', '', 'One tester wanted words, not just numbers', ''],
-    ['.fg-share__b', 'Share with your doctor', '', 'Several testers wanted to send the report to their doctor', ''],
-    ['.j-rps .fg-db__ok', 'Tiles show averages and usual ranges, with a green dot when normal', '', 'People couldn’t tell averages from current values', ''],
-    ['.fg-pc', 'The points card says what you’ve earned, how far the next tier is, and what Platinum gets you', '', 'One tester couldn’t tell if she had the points or needed them, and few knew what points were for', ''],
-    ['.fg-dc', 'Streak is now Days completed', '', 'Testers asked for days completed rather than a streak, and found the streak arbitrary', ''],
-    ['.fg-more__k', 'Community has its own tab, so Rewards holds only rewards', '', 'Library held unrelated things', ''],
-    ['.fg-ref', 'Refer a friend sits under More', '5 of 10', 'missed Refer when it was in Library', ''],
-    ['.fg-dc__sub', 'Days completed, with the streak under it', '', 'Testers found the streak arbitrary', ''],
-    ['.fg-cal__g:not([hidden])', 'A three-week calendar shows each day’s reading, with arrows to reach all 90 days', '', 'Two testers wanted to look back at any day', ''],
-    ['.fg-cal__note', 'What happens after a missed day', '', 'One tester asked what happens if she misses a day', ''],
-    ['.fg-deal', 'How to reach Platinum, and that points are never lost', '', 'People didn’t know whether a tier could be lost', ''],
-    ['.fg-ps--get .fg-ps__k', 'What each tier gives, from scale to phone', '', 'People didn’t know what points were for', ''],
-    ['.fg-ps--pend .fg-ps__k', 'Points split into earned, pending and coming up', '', 'One tester couldn’t tell which points she had and which were still to come', ''],
-    ['.fg-teamchip', 'A Study team chip in place of View all', '', 'People looked for the study group, help and community in different places', ''],
-    ['.fg-adv', 'Participants share experience, not medical advice, with a link to the cardiologist', '', 'Some testers couldn’t tell if forum answers were credible, and said people there are not doctors', ''],
-    ['.fg-ans', 'Answered threads say “Answered by the study group”', '', 'Testers wanted to know which answers came from the study', ''],
-    ['.fg-team-scr .fg-tm__k', 'Study team: who to reach, then support, in one place', '', 'People looked for the study group, help and community in different places', ''],
-    ['.fg-imp--days .fg-ps__k', 'Four sections: your 90 days, your report, the whole study, an example', '', 'Two testers expected Impact to show their own health', ''],
-    ['.fg-imp--end .fg-ps__k', 'Whole-study results are locked rows that open when the study ends', '', 'Nobody tapped “Who took part near you”', ''],
-    ['.fg-imp--ex .fg-pr', 'The example has its own screen, marked as not your results', '', 'One tester read the example as her own report', ''],
-    ['.fg-exchip', 'An Example chip in the title row', '', 'One tester took the example as her own report', ''],
-    ['.fg-rf--today .fg-mail', 'Tapping Refer opens an email field in place', '', 'Some people looked for Refer on Today or in Help', ''],
-    ['.fg-trow', 'Each help topic opens its own panel, with questions that open in place', '', 'One tester didn’t know where to get help, and one asked who the study group is', ''],
-    ['.fg-acc--ref', 'Settings rows open in place, with reminders, display and Refer a friend added', '3 of 10', 'needed vision support, and several looked in Settings for help', ''],
-    ['.fg-acc--ref + .fg-acc__b .fg-rf__k', 'Refer shows what your friend will read, above the email field', '', 'People wanted to know what a friend would get before sending', '']
-  ];
-  var lay, tog, on = true, raf = 0, seen = {}, btnOff = 68;
-  function mk(tag, cls, txt) { var e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; }
-  function phone() {
-    var ps = document.querySelectorAll('.td-ph');
-    for (var i = 0; i < ps.length; i++) if (ps[i].getBoundingClientRect().width) return ps[i];
-  }
-  function shown(e, top, bot) {
-    var r = e.getBoundingClientRect();
-    if (!(r.width > 0 && r.height > 0 && r.top >= top && r.bottom <= bot && getComputedStyle(e).visibility !== 'hidden')) return false;
-    /* a part under an open sheet, or scrolled under the header, isn't
-       shown: the topmost thing at its centre must be it, inside it, or
-       around it (Chloe, 8 Dec 2026) */
-    var hit = [].filter.call(document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2), function (h) { return !(lay && lay.contains(h)) && !h.closest('.r2-tog'); })[0];
-    return !!hit && (hit === e || e.contains(hit) || hit.contains(e));
-  }
-  /* a line through the points, straight runs only: it leaves the part
-     sideways and turns outside the phone, so it never crosses the screen's
-     content (Chloe, 8 Dec 2026) */
-  function line(pts) {
-    for (var i = 1; i < pts.length; i++) {
-      var a = pts[i - 1], b = pts[i], ln = mk('i', 'r2-ln');
-      if (Math.abs(a[1] - b[1]) < 1) ln.style.cssText = 'left:' + Math.min(a[0], b[0]) + 'px;top:' + (a[1] - .75) + 'px;width:' + (Math.abs(b[0] - a[0]) + .75) + 'px;height:0;border-top:1.5px solid';
-      else ln.style.cssText = 'left:' + (a[0] - .75) + 'px;top:' + Math.min(a[1], b[1]) + 'px;width:0;height:' + (Math.abs(b[1] - a[1]) + .75) + 'px;border-left:1.5px solid';
-      lay.appendChild(ln);
+                --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+                --space-5: 24px; --space-6: 32px; --space-7: 48px;
+                --text-xs: 14px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px;
+
+                --text: "Archivo Site", -apple-system, Helvetica, Arial, sans-serif;
+                --brand: "Libre Caslon Text", Georgia, serif;
+                --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+                --bar: 64px;
+            }
+
+            * { box-sizing: border-box; }
+            .hidden { display: none !important; }
+            html, body { margin: 0; background: var(--paper); }
+            body {
+                color: var(--ink);
+                font: 400 var(--text-sm)/1.5 var(--text);
+                font-stretch: semi-condensed; /* as tokens.css --f-stretch; this page can't load tokens.css */
+                -webkit-font-smoothing: antialiased;
+            }
+            :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+            /* A blank sheet while a remembered password unlocks the page */
+            .staticrypt-spinner-container { min-height: 100vh; min-height: 100svh; }
+            /* Moving between pages: the site's own top bar (bar.css) on the next
+               page's background, so the bar holds still while the page unlocks */
+            @view-transition { navigation: auto; }
+            html.passing, html.passing body { background: var(--pass-bg); }
+
+            /* Same bar as the hi-fi site: the name split across both ends */
+            .bar {
+                position: fixed; top: 0; left: 0; right: 0; height: var(--bar); z-index: 5;
+                display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-3);
+                padding: 0 var(--space-7);
+                background: #fffdf9;
+                border-bottom: 1px solid var(--hair);
+            }
+            .bar .mark { font: 400 24px/1 var(--brand); letter-spacing: 0.01em; }
+            .bar .mark:last-child { justify-self: end; }
+            .bar .label { font: 500 var(--text-xs)/1.4 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+            /* Lo-fi / Hi-fi, as in the site's bar: two joined square buttons, the current one inked in */
+            .gate-switch { display: flex; height: 40px; border: 1px solid var(--border); }
+            .gate-switch button {
+                padding: 0 var(--space-4); border: 0; background: transparent; color: var(--ink); cursor: pointer;
+                font: 400 var(--text-xs)/1.4 var(--text); font-stretch: semi-condensed; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+                transition: background 200ms var(--out), color 200ms var(--out);
+            }
+            .gate-switch button + button { border-left: 1px solid var(--border); }
+            .gate-switch button:hover { background: rgba(43, 35, 28, 0.06); }
+            .gate-switch button[aria-pressed="true"] { background: var(--ink); color: #fffdf9; }
+            /* Before hi-fi: the side quest, a small card under the switch
+               (bar.css has the same one for the lo-fi pages) */
+            .quest {
+                position: absolute; top: calc(100% + var(--space-2)); left: 50%; transform: translateX(-50%);
+                width: min(320px, calc(100vw - 2 * var(--space-4))); padding: var(--space-4);
+                background: #fffdf9; color: var(--ink); border: 1px solid var(--border);
+                box-shadow: 0 12px 32px rgba(43, 35, 28, 0.16);
+                animation: quest-in 220ms var(--out) both;
+            }
+            .quest[hidden] { display: none; }
+            @keyframes quest-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+            .quest-title { margin: 0 0 var(--space-1); font: 600 18px/1.3 var(--text); font-stretch: semi-condensed; }
+            .quest-body { margin: 0 0 var(--space-4); font: 400 var(--text-sm)/1.5 var(--text); color: var(--body); }
+            .quest-note { margin: 0 0 var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--hair); font: 400 var(--text-sm)/1.5 var(--text); color: var(--ink); }
+            .quest-actions { display: flex; gap: var(--space-2); }
+            .quest-actions button {
+                height: 40px; padding: 0 var(--space-4); border: 1px solid var(--ink); cursor: pointer;
+                font: 400 14px/1 var(--text); font-stretch: semi-condensed; letter-spacing: 0.1em; text-transform: uppercase;
+                background: transparent; color: var(--ink);
+            }
+            .quest-actions .quest-go { background: var(--ink); color: #fffdf9; }
+            .quest-actions button:hover { background: rgba(43, 35, 28, 0.06); }
+            .quest-actions .quest-go:hover { background: #4a3d31; }
+
+            .gate { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #e9dcc4; }
+            /* the doors, painted by the script (inline styles, so the hi-fi
+               loading screen can wear them as they are) */
+            .doors { position: fixed; inset: 0; z-index: 0; }
+            .leaving .gate { background: transparent; }
+
+            .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+            /* ---------- Loading, then the password, at the foot of the doors ---------- */
+            .panel {
+                position: fixed; z-index: 3; left: 50%; bottom: 36px;
+                width: min(380px, calc(100vw - 32px)); transform: translateX(-50%);
+                transition: opacity 400ms var(--out);
+            }
+            .panel .error { text-shadow: 0 0 12px rgba(255, 250, 240, 0.95), 0 0 2px rgba(255, 250, 240, 0.95); }
+            .panel.shake { animation: shake 380ms var(--out); }
+            @keyframes shake {
+                0%, 100% { transform: translateX(-50%); }
+                25% { transform: translateX(calc(-50% - 6px)); }
+                50% { transform: translateX(calc(-50% + 5px)); }
+                75% { transform: translateX(calc(-50% - 3px)); }
+            }
+
+            form {
+                position: relative;
+                opacity: 0; transform: translateY(8px);
+                transition: opacity 500ms var(--out), transform 500ms var(--out);
+            }
+            form.ready, form.loading { opacity: 1; transform: none; }
+            /* While the site loads, the long tile is the progress bar: it glazes
+               terracotta left to right, the percentage at its end; at 100% it is
+               the password field */
+            .meter {
+                grid-column: 1; grid-row: 1; position: relative; z-index: 1; pointer-events: none;
+                display: flex; justify-content: space-between; align-items: center; padding: 0 var(--space-4);
+                overflow: hidden; color: var(--navy); font: italic 400 var(--text-md) var(--brand); letter-spacing: 0.04em;
+                transition: opacity 400ms var(--out);
+            }
+            .field > .meter { background: none; box-shadow: none; }
+            .field input { grid-column: 1; grid-row: 1; } .field .eye { grid-column: 2; grid-row: 1; } .field .enter { grid-column: 3; grid-row: 1; }
+            .meter::before {
+                content: ""; position: absolute; inset: 0; z-index: -1; width: calc(var(--p, 0) * 100%);
+                background: linear-gradient(180deg, rgba(255, 236, 210, 0.35), transparent 60%), rgba(194, 104, 63, 0.55);
+            }
+            .meter-pct { font-style: normal; font-variant-numeric: tabular-nums; }
+            form.loading .field input::placeholder { color: transparent; }
+            form.loading .eye, form.loading .enter { filter: saturate(0.4) brightness(0.92); opacity: 0.75; }
+            form.ready .meter { opacity: 0; }
+            /* the field: a long tile of cream glaze to write on, then a tile to
+               show the password and a painted tile to go in */
+            .field {
+                position: relative; display: grid; height: var(--u);
+                grid-template-columns: minmax(0, 1fr) var(--u) var(--u); gap: 3px;
+            }
+            .field > * {
+                min-width: 0; border: 0; border-radius: 2px;
+                box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.35), inset 0 -6px 10px rgba(80, 55, 25, 0.16), 0 2px 10px rgba(40, 30, 20, 0.25);
+            }
+            .field input {
+                padding: 0 var(--space-4); color: var(--navy);
+                background:
+                    linear-gradient(180deg, rgba(255, 253, 247, 0.75), rgba(255, 253, 247, 0) 55%),
+                    #f6ebd8;
+                font: 400 var(--text-md) var(--brand); letter-spacing: 0.12em;
+            }
+            .field input::placeholder { color: rgba(47, 59, 92, 0.55); letter-spacing: 0.04em; font-style: italic; }
+            .field input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--navy), inset 0 -6px 10px rgba(80, 55, 25, 0.16), 0 2px 10px rgba(40, 30, 20, 0.25); }
+            .field button {
+                display: grid; place-items: center; padding: 0; cursor: pointer;
+                transition: filter 200ms var(--out);
+            }
+            .field button svg { width: 22px; height: 22px; pointer-events: none; }
+            .field button:hover { filter: brightness(1.06); }
+            .field button:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+            .eye {
+                color: var(--navy);
+                background: radial-gradient(ellipse 70% 45% at 30% 22%, rgba(255, 253, 247, 0.7), rgba(255, 253, 247, 0) 70%), #f8eedd;
+            }
+            .eye[aria-pressed="true"] { background: radial-gradient(ellipse 70% 45% at 30% 22%, rgba(255, 253, 247, 0.6), rgba(255, 253, 247, 0) 70%), #e6d4b6; }
+            .enter {
+                color: #fbf3e4;
+                background: radial-gradient(ellipse 70% 45% at 30% 22%, rgba(255, 236, 210, 0.45), rgba(255, 236, 210, 0) 70%), var(--glaze-go);
+            }
+            .error { position: absolute; left: 0; right: 0; top: calc(100% + 6px); min-height: 18px; margin: 0; text-align: center; font-size: var(--text-xs); color: var(--error); letter-spacing: 0.02em; }
+
+            /* On the way in, the password steps aside and the doors open */
+            .leaving .panel, .panel.checking { opacity: 0; pointer-events: none; }
+            .panel.checking { transition-duration: 220ms; }
+            .veil { position: fixed; inset: 0; z-index: 10; opacity: 0; pointer-events: none; transition: opacity 380ms ease; }
+            .veil.on { opacity: 1; }
+
+            /* Slow to load: an offer of the lo-fi way in */
+            .slow { margin: 12px 0 0; text-align: center; font-size: var(--text-xs); color: var(--ink); text-shadow: 0 0 12px rgba(255, 250, 240, 0.95), 0 0 2px rgba(255, 250, 240, 0.95); }
+            .slow button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+            form.ready ~ .slow { display: none; }
+
+            /* ---------- Lo-fi: the dark way in (archive/loading-dark.html) ---------- */
+            .dark {
+                --name-size: clamp(40px, 5.4vw, 84px);
+                position: fixed; inset: 0; z-index: 4; overflow: hidden;
+                display: grid; grid-template-columns: auto minmax(0, 560px); justify-content: center; align-items: center;
+                column-gap: clamp(48px, 7vw, 112px);
+                padding: calc(var(--bar) + var(--space-6)) 6vw var(--space-7);
+                background: #161412; color: #fff;
+                animation: dark-in 300ms var(--out);
+            }
+            @keyframes dark-in { from { opacity: 0; } }
+            .dark .spark { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 500ms var(--out); }
+            .dark .spark.on { animation: starAppear var(--d, 500ms) cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+            .dark .spark.pop { z-index: 3; animation: sparkPop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+            @keyframes starAppear {
+                0%   { opacity: 0;    transform: scale(0.2)  rotate(-16deg); }
+                55%  { opacity: 1;    transform: scale(1.09) rotate(5deg); }
+                78%  { opacity: 0.88; transform: scale(0.96) rotate(1deg); }
+                100% { opacity: 0.9;  transform: scale(1)    rotate(2deg); }
+            }
+            @keyframes sparkPop {
+                0%   { opacity: 0; transform: scale(0.2) rotate(-18deg); }
+                30%  { opacity: 1; transform: scale(1.08) rotate(4deg); }
+                60%  { opacity: 0.7; transform: scale(0.95) rotate(1deg); }
+                100% { opacity: 0; transform: scale(0.55) rotate(10deg); }
+            }
+            .dark .left { position: relative; z-index: 2; display: grid; gap: var(--space-6); justify-items: start; }
+            .dark .art { position: relative; z-index: 1; min-width: 0; }
+            .dark .illus {
+                display: block; width: 100%; height: auto; max-height: calc(100svh - var(--bar) - 120px); object-fit: contain;
+                border-radius: 14px; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+                clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+                transition: transform 1600ms cubic-bezier(0.62, 0, 0.25, 1), border-radius 1600ms cubic-bezier(0.62, 0, 0.25, 1);
+            }
+            .dark .name {
+                position: relative; z-index: 1;
+                display: flex; flex-wrap: nowrap; white-space: nowrap; align-items: flex-end; margin: 0;
+                font: 700 var(--name-size)/0.9 var(--text); font-stretch: semi-condensed;
+                letter-spacing: -0.045em; text-transform: uppercase;
+                transition: opacity 500ms var(--out);
+            }
+            .dark .name .l { display: inline-block; color: rgba(255, 255, 255, 0.28); transition: color 120ms ease; }
+            .dark .name .l.in { color: #fff; }
+            .dark .name .sp { display: inline-block; width: 0.28em; }
+            .dark .foot {
+                position: absolute; bottom: 40px; left: 48px; right: 48px; z-index: 1;
+                display: flex; justify-content: space-between; align-items: flex-end;
+                font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.65); transition: opacity 400ms var(--out);
+            }
+            .leaving .dark .name, .leaving .dark .foot, .leaving .dark .spark { opacity: 0; animation: none; }
+            /* the password, beside the name, in the dark sheet's own plain style */
+            .lofi .panel { position: relative; left: auto; right: auto; bottom: auto; width: 100%; min-width: 320px; transform: none; z-index: 2; }
+            .lofi .panel.shake { animation-name: shake-dark; }
+            @keyframes shake-dark { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+            .lofi .field { gap: 0; }
+            .lofi .field > * { border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 0; box-shadow: none; background: transparent; color: #fff; }
+            .lofi .field > * + * { border-left: 0; }
+            .lofi .field input { font: 400 var(--text-md) var(--text); letter-spacing: 0.08em; }
+            .lofi .field input::placeholder { color: rgba(255, 255, 255, 0.5); font-style: normal; }
+            .lofi .field input:focus { box-shadow: none; border-color: #fff; }
+            .lofi .field button:hover { filter: none; background: rgba(255, 255, 255, 0.08); }
+            .lofi .field button:focus-visible { outline-color: #fff; }
+            .lofi .eye[aria-pressed="true"] { background: rgba(255, 255, 255, 0.12); }
+            .lofi .enter { background: #fff; color: #161412; border-color: #fff; }
+            .lofi .enter:hover { background: transparent; color: #fff; }
+            .lofi .panel .error { text-shadow: none; color: #ff9b85; text-align: left; }
+            .lofi .meter { color: #fff; }
+            .lofi .meter::before { background: rgba(255, 255, 255, 0.16); }
+            .lofi form.loading .eye, .lofi form.loading .enter { filter: none; opacity: 0.4; }
+
+            @media (max-width: 899px) {
+                .dark {
+                    --name-size: clamp(36px, 11vw, 64px);
+                    grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; row-gap: var(--space-6);
+                    padding: calc(var(--bar) + var(--space-5)) var(--space-4) var(--space-6);
+                }
+                .dark .art { order: -1; width: min(100%, 480px); }
+                .dark .illus { max-height: 42svh; }
+                .dark .left { justify-items: center; width: min(100%, 380px); }
+                .dark .foot { display: none; }
+                .lofi .panel { min-width: 0; }
+                .gate-switch button { padding: 0 var(--space-2); letter-spacing: 0.08em; }
+            }
+            @media (max-width: 899px) {
+                :root { --bar: 56px; }
+                .bar { padding: 0 var(--space-4); }
+            }
+            @media (min-width: 360px) and (max-width: 640px) {
+                .bar { padding: 0 var(--space-5); }
+                .bar .mark { font-size: 20px; }
+                .panel { bottom: 28px; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .dark, .dark .spark.on { animation: none; }
+                .dark .spark { opacity: 0.9; }
+                .dark .illus, .dark .name .l { transition: none; }
+                .panel.shake { animation: none; }
+                form { transition: none; }
+            }
+        </style>
+    </head>
+
+    <body class="staticrypt-body">
+        <div id="staticrypt_loading" class="staticrypt-spinner-container"></div>
+        <script>
+          (function () {
+            // The site's own top bar (bar.css), drawn here for a page that's
+            // still unlocking: also used by the way in below, on its way to hi-fi
+            window.gateSiteBar = function (fi, hifiPage) {
+              // the same buttons on both sites (the version switch and Resume), so the
+              // bar doesn't change between pages or versions
+              var icon = '<a class="site-bar__link" href="/resume.html" aria-label="Resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 9h2"/></svg><span>Resume</span></a>';
+              // (a working bar: whichever copy is showing at a given moment,
+              // its switch goes where it says)
+              var bar = document.createElement("header");
+              bar.className = "site-bar";
+              bar.innerHTML = '<a class="site-bar__mark" href="/index.html">CHLOE</a><div class="site-bar__tools"><nav class="site-bar__switch" aria-label="Site version">'
+                + '<a href="/index.html"' + (fi === "lofi" ? ' aria-current="page"' : '') + '>Lo-fi</a><a href="/hifi/"' + (fi === "hifi" ? ' aria-current="page"' : '') + '>Hi-fi</a>'
+                + '</nav>' + icon + '</div><span class="site-bar__mark site-bar__mark--end" aria-hidden="true">MA</span>';
+              return bar;
+            };
+            // Someone who's already in is only moving between pages: show the
+            // bar the next page has, with its switch already set.
+            try { if (!localStorage.getItem("staticrypt_passphrase")) return; } catch (e) { return; }
+            // (a case study inside hi-fi's case box goes without: hi-fi's bar is above)
+            try { if (window.self !== window.top) return; } catch (e) { return; }
+            var path = location.pathname, fi;
+            if (/\/hifi\//.test(path)) fi = "hifi";
+            else if (/\/(index\.html)?$/.test(path)) fi = "lofi";
+            else { try { fi = localStorage.getItem("portfolio.fi") === "hifi" ? "hifi" : "lofi"; } catch (e) { fi = "lofi"; } }
+            var hifiPage = fi === "hifi" && /\/hifi\//.test(path);
+            var bar = window.gateSiteBar(fi, hifiPage);
+            bar.id = "passing-bar";
+            document.body.appendChild(bar);
+            var root = document.documentElement;
+            // (just in from the password page, the doors are already up: see the head)
+            var held = document.getElementById("gate-hold");
+            root.style.setProperty("--pass-bg", held ? "#d8c3a2" : hifiPage ? "#ffffff" : "var(--c-warm, #EDEAE5)");
+            root.classList.add("passing");
+          })();
+        </script>
+
+        <div id="staticrypt_content" class="hidden">
+            <header class="bar">
+                <span class="mark" aria-hidden="true">CHLOE</span>
+                <nav class="gate-switch" aria-label="Site version"><button type="button" data-fi="lofi" aria-pressed="true">Lo-fi</button><button type="button" data-fi="hifi" aria-pressed="false" aria-haspopup="dialog">Hi-fi</button></nav>
+                <div class="quest" id="quest" role="dialog" aria-labelledby="quest-title" hidden>
+                    <p class="quest-title" id="quest-title">Enter the side quest?</p>
+                    <p class="quest-body">Bonus level: my dream living room's shelf wall in 3D, modeled and lit with Claude Code to find its limits. Same case studies, more plants.</p>
+                    <p class="quest-note">Still under renovation: expect some sawdust while I keep experimenting.</p>
+                    <div class="quest-actions"><button type="button" class="quest-go">Let's go</button><button type="button" class="quest-stay">Stay lo-fi</button></div>
+                </div>
+                <span class="mark" aria-hidden="true">MA</span>
+            </header>
+
+            <main class="gate" id="gate">
+                <div class="doors" id="doors" role="progressbar" aria-label="Opening up" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+                <h1 class="sr-only">Chloe Ma</h1>
+
+                <div class="panel" id="panel">
+                    <form id="staticrypt-form" action="#" method="post" novalidate aria-hidden="true">
+                        <label class="sr-only" for="staticrypt-password">Password</label>
+                        <div class="field">
+                            <input
+                                id="staticrypt-password"
+                                type="password"
+                                name="password"
+                                aria-describedby="gate-error"
+                                autocomplete="current-password"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                placeholder="Password"
+                                tabindex="-1"
+                            />
+                            <div class="meter" id="meter" aria-hidden="true"><span>Opening up …</span><span class="meter-pct" id="meter-pct">0%</span></div>
+                            <button type="button" class="eye" id="eye" aria-pressed="false" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+                            <button type="submit" class="enter" aria-label="Enter" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+                        </div>
+
+                        <p class="error" id="gate-error" role="status" aria-live="polite"></p>
+
+                        <!-- always remembered on this device -->
+                        <input id="staticrypt-remember" class="hidden" type="checkbox" name="remember" checked tabindex="-1" aria-hidden="true" />
+                    </form>
+                    <p class="slow" id="slow" hidden>Taking a while? <button type="button" data-fi="lofi">See the site in lo-fi</button></p>
+                </div>
+            </main>
+            <section class="dark hidden" id="dark" aria-hidden="true">
+                <div class="left" id="dark-left"><p class="name" id="name"></p></div>
+                <div class="art"><img class="illus" id="illus" alt="" /></div>
+                <div class="foot"><span>&copy;2026</span><span>/Designing since 2018</span></div>
+            </section>
+            <div class="veil" id="veil"></div>
+        </div>
+
+        <script>
+          // Wrapped so none of these names outlive the password page: the unlocked
+          // page is written into this same window and declares its own.
+          (() => {
+            // these variables will be filled when generating the file - the template format is 'variable_name'
+            const staticryptInitiator = ((function(){
+  const exports = {};
+  const cryptoEngine = ((function(){
+  const exports = {};
+  const { subtle } = crypto;
+
+const IV_BITS = 16 * 8;
+const HEX_BITS = 4;
+const ENCRYPTION_ALGO = "AES-CBC";
+
+/**
+ * Translates between utf8 encoded hexadecimal strings
+ * and Uint8Array bytes.
+ */
+const HexEncoder = {
+    /**
+     * hex string -> bytes
+     * @param {string} hexString
+     * @returns {Uint8Array}
+     */
+    parse: function (hexString) {
+        if (hexString.length % 2 !== 0) throw "Invalid hexString";
+        const arrayBuffer = new Uint8Array(hexString.length / 2);
+
+        for (let i = 0; i < hexString.length; i += 2) {
+            const byteValue = parseInt(hexString.substring(i, i + 2), 16);
+            if (isNaN(byteValue)) {
+                throw "Invalid hexString";
+            }
+            arrayBuffer[i / 2] = byteValue;
+        }
+        return arrayBuffer;
+    },
+
+    /**
+     * bytes -> hex string
+     * @param {Uint8Array} bytes
+     * @returns {string}
+     */
+    stringify: function (bytes) {
+        const hexBytes = [];
+
+        for (let i = 0; i < bytes.length; ++i) {
+            let byteString = bytes[i].toString(16);
+            if (byteString.length < 2) {
+                byteString = "0" + byteString;
+            }
+            hexBytes.push(byteString);
+        }
+        return hexBytes.join("");
+    },
+};
+
+/**
+ * Translates between utf8 strings and Uint8Array bytes.
+ */
+const UTF8Encoder = {
+    parse: function (str) {
+        return new TextEncoder().encode(str);
+    },
+
+    stringify: function (bytes) {
+        return new TextDecoder().decode(bytes);
+    },
+};
+
+/**
+ * Salt and encrypt a msg with a password.
+ */
+async function encrypt(msg, hashedPassword) {
+    // Must be 16 bytes, unpredictable, and preferably cryptographically random. However, it need not be secret.
+    // https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt#parameters
+    const iv = crypto.getRandomValues(new Uint8Array(IV_BITS / 8));
+
+    const key = await subtle.importKey("raw", HexEncoder.parse(hashedPassword), ENCRYPTION_ALGO, false, ["encrypt"]);
+
+    const encrypted = await subtle.encrypt(
+        {
+            name: ENCRYPTION_ALGO,
+            iv: iv,
+        },
+        key,
+        UTF8Encoder.parse(msg)
+    );
+
+    // iv will be 32 hex characters, we prepend it to the ciphertext for use in decryption
+    return HexEncoder.stringify(iv) + HexEncoder.stringify(new Uint8Array(encrypted));
+}
+exports.encrypt = encrypt;
+
+/**
+ * Decrypt a salted msg using a password.
+ *
+ * @param {string} encryptedMsg
+ * @param {string} hashedPassword
+ * @returns {Promise<string>}
+ */
+async function decrypt(encryptedMsg, hashedPassword) {
+    const ivLength = IV_BITS / HEX_BITS;
+    const iv = HexEncoder.parse(encryptedMsg.substring(0, ivLength));
+    const encrypted = encryptedMsg.substring(ivLength);
+
+    const key = await subtle.importKey("raw", HexEncoder.parse(hashedPassword), ENCRYPTION_ALGO, false, ["decrypt"]);
+
+    const outBuffer = await subtle.decrypt(
+        {
+            name: ENCRYPTION_ALGO,
+            iv: iv,
+        },
+        key,
+        HexEncoder.parse(encrypted)
+    );
+
+    return UTF8Encoder.stringify(new Uint8Array(outBuffer));
+}
+exports.decrypt = decrypt;
+
+/**
+ * Salt and hash the password so it can be stored in localStorage without opening a password reuse vulnerability.
+ *
+ * @param {string} password
+ * @param {string} salt
+ * @returns {Promise<string>}
+ */
+async function hashPassword(password, salt) {
+    // we hash the password in multiple steps, each adding more iterations. This is because we used to allow less
+    // iterations, so for backward compatibility reasons, we need to support going from that to more iterations.
+    let hashedPassword = await hashLegacyRound(password, salt);
+
+    hashedPassword = await hashSecondRound(hashedPassword, salt);
+
+    return hashThirdRound(hashedPassword, salt);
+}
+exports.hashPassword = hashPassword;
+
+/**
+ * This hashes the password with 1k iterations. This is a low number, we need this function to support backwards
+ * compatibility.
+ *
+ * @param {string} password
+ * @param {string} salt
+ * @returns {Promise<string>}
+ */
+function hashLegacyRound(password, salt) {
+    return pbkdf2(password, salt, 1000, "SHA-1");
+}
+exports.hashLegacyRound = hashLegacyRound;
+
+/**
+ * Add a second round of iterations. This is because we used to use 1k, so for backwards compatibility with
+ * remember-me/autodecrypt links, we need to support going from that to more iterations.
+ *
+ * @param hashedPassword
+ * @param salt
+ * @returns {Promise<string>}
+ */
+function hashSecondRound(hashedPassword, salt) {
+    return pbkdf2(hashedPassword, salt, 14000, "SHA-256");
+}
+exports.hashSecondRound = hashSecondRound;
+
+/**
+ * Add a third round of iterations to bring total number to 600k. This is because we used to use 1k, then 15k, so for
+ * backwards compatibility with remember-me/autodecrypt links, we need to support going from that to more iterations.
+ *
+ * @param hashedPassword
+ * @param salt
+ * @returns {Promise<string>}
+ */
+function hashThirdRound(hashedPassword, salt) {
+    return pbkdf2(hashedPassword, salt, 585000, "SHA-256");
+}
+exports.hashThirdRound = hashThirdRound;
+
+/**
+ * Salt and hash the password so it can be stored in localStorage without opening a password reuse vulnerability.
+ *
+ * @param {string} password
+ * @param {string} salt
+ * @param {int} iterations
+ * @param {string} hashAlgorithm
+ * @returns {Promise<string>}
+ */
+async function pbkdf2(password, salt, iterations, hashAlgorithm) {
+    const key = await subtle.importKey("raw", UTF8Encoder.parse(password), "PBKDF2", false, ["deriveBits"]);
+
+    const keyBytes = await subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            hash: hashAlgorithm,
+            iterations,
+            salt: UTF8Encoder.parse(salt),
+        },
+        key,
+        256
+    );
+
+    return HexEncoder.stringify(new Uint8Array(keyBytes));
+}
+
+function generateRandomSalt() {
+    const bytes = crypto.getRandomValues(new Uint8Array(128 / 8));
+
+    return HexEncoder.stringify(new Uint8Array(bytes));
+}
+exports.generateRandomSalt = generateRandomSalt;
+
+async function signMessage(hashedPassword, message) {
+    const key = await subtle.importKey(
+        "raw",
+        HexEncoder.parse(hashedPassword),
+        {
+            name: "HMAC",
+            hash: "SHA-256",
+        },
+        false,
+        ["sign"]
+    );
+    const signature = await subtle.sign("HMAC", key, UTF8Encoder.parse(message));
+
+    return HexEncoder.stringify(new Uint8Array(signature));
+}
+exports.signMessage = signMessage;
+
+function getRandomAlphanum() {
+    const possibleCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    let byteArray;
+    let parsedInt;
+
+    // Keep generating new random bytes until we get a value that falls
+    // within a range that can be evenly divided by possibleCharacters.length
+    do {
+        byteArray = crypto.getRandomValues(new Uint8Array(1));
+        // extract the lowest byte to get an int from 0 to 255 (probably unnecessary, since we're only generating 1 byte)
+        parsedInt = byteArray[0] & 0xff;
+    } while (parsedInt >= 256 - (256 % possibleCharacters.length));
+
+    // Take the modulo of the parsed integer to get a random number between 0 and totalLength - 1
+    const randomIndex = parsedInt % possibleCharacters.length;
+
+    return possibleCharacters[randomIndex];
+}
+
+/**
+ * Generate a random string of a given length.
+ *
+ * @param {int} length
+ * @returns {string}
+ */
+function generateRandomString(length) {
+    let randomString = "";
+
+    for (let i = 0; i < length; i++) {
+        randomString += getRandomAlphanum();
     }
-  }
-  function draw() {
-    raf = 0;
-    if (!lay) return;
-    lay.innerHTML = '';
-    var ph = phone();
-    if (!ph) return;
-    try { var fe = window.frameElement, m = fe && /scale\(([\d.]+)\)/.exec(fe.style.transform);
-      document.documentElement.style.setProperty('--k', m ? (1 / m[1]).toFixed(4) : '1'); } catch (e) {}
-    var pr = ph.getBoundingClientRect(), top = pr.top + 40, bot = pr.bottom - 90;
-    var sy = scrollY, sx = scrollX, x1 = pr.right + 28, tx = pr.right + 54;
-    /* every line of text in the column starts at tx: the note, its card's
-       count, finding and quote, and the pill's word (the card and the pill
-       reach left by their padding) (Chloe, 8 Dec 2026) */
-    /* the pill and the timeline's day button share one centre line with the
-       phone's bottom buttons (Chloe, 8 Dec 2026); screens without buttons
-       keep the last line measured */
-    var pb = [].filter.call(ph.querySelectorAll('.u-thumb .u-btn'), function (b) { var q = b.getBoundingClientRect(); return q.width && q.bottom <= pr.bottom && q.top > pr.bottom - 140; }).pop();
-    if (pb) { var bq = pb.getBoundingClientRect(); btnOff = pr.bottom - (bq.top + bq.height / 2); }
-    var mid = pr.bottom - btnOff;
-    var tb = mid - tog.offsetHeight / 2;
-    [].forEach.call(document.querySelectorAll('.pp-time__go button'), function (g) {
-      g.style.transform = '';
-      var gq = g.getBoundingClientRect();
-      if (gq.height) g.style.transform = 'translateY(' + (mid - (gq.top + gq.height / 2)).toFixed(1) + 'px)';
-    });
-    tog.style.left = (tx - 15 + sx) + 'px';
-    tog.style.top = (tb + sy) + 'px';
-    if (!on || !ph.querySelector('.u-scr')) return;
-    var put = [], next = -1e9, any = false;
-    var stop = document.querySelector('.pp-time__stop[aria-current]'), day = stop ? stop.getAttribute('data-k') : '';
-    NOTES.forEach(function (n, i) {
-      var el = [].filter.call(ph.querySelectorAll(n[0]), function (e) { return shown(e, top, bot); })[0];
-      if (!el) return;
-      any = true;
-      /* each change is said once, on the first screen it shows on; later
-         screens with the same part (Help is on most) go without (Chloe, 8 Dec 2026) */
-      var scr = el.closest('.u-scr'), h = scr && scr.querySelector('.u-nav b, h1, h2, h3');
-      var where = day + '|' + (scr ? scr.className : '') + '|' + (h ? h.textContent.trim() : '');
-      if (!(i in seen)) seen[i] = where;
-      if (seen[i] !== where) return;
-      var r = el.getBoundingClientRect(), cy = r.top + r.height / 2;
-      /* the readings' green dot: the line drops under the row's labels
-         first, rather than run through them */
-      var row = n[0] === '.fg-dot' && el.closest('.j-wk');
-      put.push({ n: n, r: r, lx: row ? r.left + r.width / 2 : r.right - 2, cy: cy, sy0: cy,
-        drop: row ? row.getBoundingClientRect().bottom - 7 : null });
-    });
-    /* a part with another marked part to its right on the same row (the
-       streak chip beside the points chip): its line leaves from its bottom
-       and runs under the row, rather than through its neighbour */
-    put.forEach(function (p) {
-      if (p.drop != null) return;
-      var nb = put.filter(function (o) { return o !== p && o.r.left >= p.r.right - 2 && o.r.top < p.r.bottom && o.r.bottom > p.r.top; });
-      if (!nb.length) return;
-      var bot = Math.max.apply(null, nb.map(function (o) { return o.r.bottom; }).concat(p.r.bottom));
-      p.lx = p.r.left + p.r.width / 2; p.sy0 = p.r.bottom; p.cy = p.r.bottom; p.drop = bot + 5;
-    });
-    /* notes go in the order their lines leave the phone, top first, so no
-       two lines cross */
-    put.sort(function (a, b) { return (a.drop != null ? a.drop : a.cy) - (b.drop != null ? b.drop : b.cy); });
-    put.forEach(function (p) {
-      var n = p.n, note = mk('div', 'r2-note');
-      note.appendChild(mk('p', 'r2-note__t', n[1]));
-      var card = mk('div', 'r2-card');
-      if (n[2]) card.appendChild(mk('b', '', n[2]));
-      card.appendChild(mk('span', '', n[3]));
-      if (n[4]) card.appendChild(mk('q', '', n[4]));
-      note.appendChild(card);
-      lay.appendChild(note);
-      p.note = note;
-      p.y = Math.max(p.cy - 12, next, pr.top);
-      next = p.y + note.offsetHeight + 18;
-    });
-    /* notes stack from the top, each by its part or under the one above;
-       a note that would run into the pill waits, and shows once the screen
-       scrolls its part up (Chloe, 8 Dec 2026) */
-    var limit = tb - 20;
-    put = put.filter(function (p) {
-      if (p.y + p.note.offsetHeight <= limit) return true;
-      lay.removeChild(p.note);
-      return false;
-    });
-    /* each bent line gets a lane of its own between the phone and the notes,
-       so no two run on top of each other; lines that go down take lanes
-       from the outside in, lines that go up from the inside out, so they
-       never cross (Chloe, 8 Dec 2026) */
-    var bent = put.filter(function (p) {
-      var nh = p.note.offsetHeight;
-      p.flat = p.drop == null && p.cy >= p.y + 6 && p.cy <= p.y + nh - 6;
-      return !p.flat;
-    });
-    var dn = bent.filter(function (p) { return p.y + 12 >= (p.drop != null ? p.drop : p.cy); }), up = bent.filter(function (p) { return dn.indexOf(p) < 0; });
-    function lanes(list, rev) {
-      var n = list.length, step = n > 1 ? Math.min(6, 16 / (n - 1)) : 0, x0 = pr.right + 14 - step * (n - 1) / 2;
-      list.forEach(function (p, k) { p.xm = x0 + step * (rev ? n - 1 - k : k); });
+
+    return randomString;
+}
+exports.generateRandomString = generateRandomString;
+
+  return exports;
+})());
+const codec = ((function(){
+  const exports = {};
+  /**
+ * Initialize the codec with the provided cryptoEngine - this return functions to encode and decode messages.
+ *
+ * @param cryptoEngine - the engine to use for encryption / decryption
+ */
+function init(cryptoEngine) {
+    const exports = {};
+
+    /**
+     * Top-level function for encoding a message.
+     * Includes password hashing, encryption, and signing.
+     *
+     * @param {string} msg
+     * @param {string} password
+     * @param {string} salt
+     *
+     * @returns {string} The encoded text
+     */
+    async function encode(msg, password, salt) {
+        const hashedPassword = await cryptoEngine.hashPassword(password, salt);
+
+        const encrypted = await cryptoEngine.encrypt(msg, hashedPassword);
+
+        // we use the hashed password in the HMAC because this is effectively what will be used a password (so we can store
+        // it in localStorage safely, we don't use the clear text password)
+        const hmac = await cryptoEngine.signMessage(hashedPassword, encrypted);
+
+        return hmac + encrypted;
     }
-    lanes(dn, true); lanes(up, false);
-    put.forEach(function (p) {
-      p.note.style.cssText = 'left:' + (tx + sx) + 'px;top:' + (p.y + sy) + 'px';
-      /* the line runs from the part to the note's first line */
-      /* straight when it can: a part level with any of its note's text
-         runs straight across to it (Chloe, 8 Dec 2026) */
-      var flat = p.flat;
-      var xm = p.xm != null ? p.xm : pr.right + 14, ly = flat ? p.cy : p.y + 12, pts = [[p.lx, p.cy]];
-      if (flat) pts.push([x1, ly]);
-      else {
-        if (p.drop != null) pts.push([p.lx, p.drop], [xm, p.drop]); else pts.push([xm, p.cy]);
-        pts.push([xm, ly], [x1, ly]);
-      }
-      line(pts.map(function (q) { return [q[0] + sx, q[1] + sy]; }));
-      var dot = mk('i', 'r2-dot');
-      dot.style.cssText = 'left:' + (p.lx - 3 + sx) + 'px;top:' + (p.sy0 - 3 + sy) + 'px';
-      lay.appendChild(dot);
-    });
-    /* a screen with nothing changed still says so, so the notes are there
-       from Day 1's first screen on (Chloe, 7 Dec 2026) */
-    if (!any) {
-      var none = mk('div', 'r2-note r2-note--none');
-      none.appendChild(mk('p', 'r2-note__t', 'Nothing on this screen changed after round two'));
-      none.appendChild(mk('span', '', 'Step through the days: each change is marked here'));
-      none.style.cssText = 'left:' + (tx + sx) + 'px;top:' + (pr.top + 120 + sy) + 'px';
-      lay.appendChild(none);
+    exports.encode = encode;
+
+    /**
+     * Encode using a password that has already been hashed. This is useful to encode multiple messages in a row, that way
+     * we don't need to hash the password multiple times.
+     *
+     * @param {string} msg
+     * @param {string} hashedPassword
+     *
+     * @returns {string} The encoded text
+     */
+    async function encodeWithHashedPassword(msg, hashedPassword) {
+        const encrypted = await cryptoEngine.encrypt(msg, hashedPassword);
+
+        // we use the hashed password in the HMAC because this is effectively what will be used a password (so we can store
+        // it in localStorage safely, we don't use the clear text password)
+        const hmac = await cryptoEngine.signMessage(hashedPassword, encrypted);
+
+        return hmac + encrypted;
     }
-  }
-  function later() { if (!raf) raf = setTimeout(draw, 30); }
-  /* starts once the timeline is up, not on load (see pick above) */
-  (function start() {
-    if (!document.body || !document.querySelector('.pp-time__stop')) return setTimeout(start, 100);
-    lay = mk('div', 'r2-lay'); lay.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(lay);
-    tog = mk('button', 'r2-tog', 'Hide changes');
-    tog.type = 'button'; tog.setAttribute('aria-pressed', 'true');
-    tog.title = 'Show or hide what changed after the round two tests';
-    tog.addEventListener('click', function () {
-      on = !on;
-      tog.textContent = on ? 'Hide changes' : 'Show what changed';
-      tog.setAttribute('aria-pressed', on ? 'true' : 'false');
-      draw();
-    });
-    document.body.appendChild(tog);
-    new MutationObserver(function (m) {
-      for (var i = 0; i < m.length; i++) if (!lay.contains(m[i].target) && m[i].target !== lay) return later();
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
-    addEventListener('scroll', later, true);
-    addEventListener('resize', later);
-    /* screens slide in with CSS alone, so a draw mid-slide can miss a part and
-       nothing in the page changes after: redraw when motion ends, and twice a second */
-    addEventListener('transitionend', later, true);
-    addEventListener('animationend', later, true);
-    setInterval(later, 500);
-    setTimeout(draw, 600);
-  })();
-})();
-</script>
-<style>
-/* the top bar's Help ends on the screen's right edge, like everything under it
-   (it was nudged 3 to 10px past it) (Chloe, 7 Dec 2026) */
-#pt .pr .pr-tbar, #pt .pr .pr-menu .pr-tbar, #pt .pr .j-menu .pr-tbar, #pt .pr .j-rdbar .pr-tbar { transform: none !important; }
-/* where the menu row itself sits 4px left (Confirm your account, First month preview) */
-#pt .pr .u-nav > .j-menu.pr-menu > .pr-tbar { margin-right: -4px; }
-/* one phone size on every day: the case study's frame keeps one height, and
-   the phone no longer follows the window's height (Chloe, 7 Dec 2026) */
-html.is-fig{--pp-z:1.6 !important}
-/* the timeline and phone step left to make room for the notes */
-html.is-fig .pp-main{position:relative;left:-110px}
-.r2-lay{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50}
-.r2-lay i{position:absolute;display:block;box-sizing:border-box;color:#0F766E}
-.r2-ln{border-color:#0F766E !important}
-.r2-dot{width:7px;height:7px;border-radius:50%;background:#0F766E}
-/* the case study shows this page at about 72%: sizes here land at 14px and up there */
-/* the note is Fig. 01's highlight label (16px, semibold, ink); under it, what
-   testers did, as the case study's round two cards: --k undoes the frame's
-   scale so the card is the same size as those (Chloe, 8 Dec 2026) */
-.r2-note{position:absolute;width:300px}
-.r2-note__t{margin:0 0 10px;font:600 16px/24px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1D1D1F}
-.r2-card{display:flex;flex-direction:column;gap:calc(8px * var(--k,1));margin:0 calc(-24px * var(--k,1));padding:calc(16px * var(--k,1)) calc(24px * var(--k,1));border-radius:calc(14px * var(--k,1));background:rgba(255,255,255,.45);font-family:"Archivo Site",-apple-system,Helvetica,Arial,sans-serif;font-stretch:semi-condensed}
-.r2-card b{font-size:calc(26px * var(--k,1));line-height:1.1;font-weight:700;letter-spacing:-.03em;color:#E36216}
-.r2-card span,.r2-card q{font-size:calc(16px * var(--k,1));line-height:1.5;color:#161412}
-.r2-card q{font-style:italic;color:rgba(22,20,18,.64)}
-.r2-note--none .r2-note__t{color:rgba(29,29,31,.6);font-weight:500;margin-bottom:4px}
-.r2-note--none span{display:block;font:400 14px/20px Inter,-apple-system,sans-serif;color:rgba(29,29,31,.6)}
-/* Fig. 01's Show highlights button */
-.r2-tog{position:absolute;z-index:51;height:36px;padding:0 14px;font:600 13px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0F766E;background:#fff;border:1px solid #D1D1D6;border-radius:100px;cursor:pointer}
-.r2-tog[aria-pressed="true"]{background:#DDF1EC}
-</style>
-<style>
-html.is-fig, html.is-fig body, html.is-fig .pp-main { background: transparent !important; }
-html.is-fig { overflow: hidden; }
-html.is-fig .td-toggle, html.is-fig .jr-link, html.is-fig .jr-arch, html.is-fig .td-lab { display: none !important; }
-</style>
-</body>
+    exports.encodeWithHashedPassword = encodeWithHashedPassword;
+
+    /**
+     * Top-level function for decoding a message.
+     * Includes signature check and decryption.
+     *
+     * @param {string} signedMsg
+     * @param {string} hashedPassword
+     * @param {string} salt
+     * @param {int} backwardCompatibleAttempt
+     * @param {string} originalPassword
+     *
+     * @returns {Object} {success: true, decoded: string} | {success: false, message: string}
+     */
+    async function decode(signedMsg, hashedPassword, salt, backwardCompatibleAttempt = 0, originalPassword = "") {
+        const encryptedHMAC = signedMsg.substring(0, 64);
+        const encryptedMsg = signedMsg.substring(64);
+        const decryptedHMAC = await cryptoEngine.signMessage(hashedPassword, encryptedMsg);
+
+        if (decryptedHMAC !== encryptedHMAC) {
+            // we have been raising the number of iterations in the hashing algorithm multiple times, so to support the old
+            // remember-me/autodecrypt links we need to try bringing the old hashes up to speed.
+            originalPassword = originalPassword || hashedPassword;
+            if (backwardCompatibleAttempt === 0) {
+                const updatedHashedPassword = await cryptoEngine.hashThirdRound(originalPassword, salt);
+
+                return decode(signedMsg, updatedHashedPassword, salt, backwardCompatibleAttempt + 1, originalPassword);
+            }
+            if (backwardCompatibleAttempt === 1) {
+                let updatedHashedPassword = await cryptoEngine.hashSecondRound(originalPassword, salt);
+                updatedHashedPassword = await cryptoEngine.hashThirdRound(updatedHashedPassword, salt);
+
+                return decode(signedMsg, updatedHashedPassword, salt, backwardCompatibleAttempt + 1, originalPassword);
+            }
+
+            return { success: false, message: "Signature mismatch" };
+        }
+
+        return {
+            success: true,
+            decoded: await cryptoEngine.decrypt(encryptedMsg, hashedPassword),
+        };
+    }
+    exports.decode = decode;
+
+    return exports;
+}
+exports.init = init;
+
+  return exports;
+})());
+const decode = codec.init(cryptoEngine).decode;
+
+/**
+ * Initialize the staticrypt module, that exposes functions callbable by the password_template.
+ *
+ * @param {{
+ *  staticryptEncryptedMsgUniqueVariableName: string,
+ *  isRememberEnabled: boolean,
+ *  rememberDurationInDays: number,
+ *  staticryptSaltUniqueVariableName: string,
+ * }} staticryptConfig - object of data that is stored on the password_template at encryption time.
+ *
+ * @param {{
+ *  rememberExpirationKey: string,
+ *  rememberPassphraseKey: string,
+ *  replaceHtmlCallback: function,
+ *  clearLocalStorageCallback: function,
+ * }} templateConfig - object of data that can be configured by a custom password_template.
+ */
+function init(staticryptConfig, templateConfig) {
+    const exports = {};
+
+    /**
+     * Decrypt our encrypted page, replace the whole HTML.
+     *
+     * @param {string} hashedPassword
+     * @returns {Promise<boolean>}
+     */
+    async function decryptAndReplaceHtml(hashedPassword) {
+        const { staticryptEncryptedMsgUniqueVariableName, staticryptSaltUniqueVariableName } = staticryptConfig;
+        const { replaceHtmlCallback } = templateConfig;
+
+        const result = await decode(
+            staticryptEncryptedMsgUniqueVariableName,
+            hashedPassword,
+            staticryptSaltUniqueVariableName
+        );
+        if (!result.success) {
+            return false;
+        }
+        const plainHTML = result.decoded;
+
+        // if the user configured a callback call it, otherwise just replace the whole HTML
+        if (typeof replaceHtmlCallback === "function") {
+            replaceHtmlCallback(plainHTML);
+        } else {
+            document.write(plainHTML);
+            document.close();
+        }
+
+        return true;
+    }
+
+    /**
+     * Attempt to decrypt the page and replace the whole HTML.
+     *
+     * @param {string} password
+     * @param {boolean} isRememberChecked
+     *
+     * @returns {Promise<{isSuccessful: boolean, hashedPassword?: string}>} - we return an object, so that if we want to
+     *   expose more information in the future we can do it without breaking the password_template
+     */
+    async function handleDecryptionOfPage(password, isRememberChecked) {
+        const { staticryptSaltUniqueVariableName } = staticryptConfig;
+
+        // decrypt and replace the whole page
+        const hashedPassword = await cryptoEngine.hashPassword(password, staticryptSaltUniqueVariableName);
+        return handleDecryptionOfPageFromHash(hashedPassword, isRememberChecked);
+    }
+    exports.handleDecryptionOfPage = handleDecryptionOfPage;
+
+    async function handleDecryptionOfPageFromHash(hashedPassword, isRememberChecked) {
+        const { isRememberEnabled, rememberDurationInDays } = staticryptConfig;
+        const { rememberExpirationKey, rememberPassphraseKey } = templateConfig;
+
+        const isDecryptionSuccessful = await decryptAndReplaceHtml(hashedPassword);
+
+        if (!isDecryptionSuccessful) {
+            return {
+                isSuccessful: false,
+                hashedPassword,
+            };
+        }
+
+        // remember the hashedPassword and set its expiration if necessary
+        if (isRememberEnabled && isRememberChecked) {
+            window.localStorage.setItem(rememberPassphraseKey, hashedPassword);
+
+            // set the expiration if the duration isn't 0 (meaning no expiration)
+            if (rememberDurationInDays > 0) {
+                window.localStorage.setItem(
+                    rememberExpirationKey,
+                    (new Date().getTime() + rememberDurationInDays * 24 * 60 * 60 * 1000).toString()
+                );
+            }
+        }
+
+        return {
+            isSuccessful: true,
+            hashedPassword,
+        };
+    }
+    exports.handleDecryptionOfPageFromHash = handleDecryptionOfPageFromHash;
+
+    /**
+     * Clear localstorage from staticrypt related values
+     */
+    function clearLocalStorage() {
+        const { clearLocalStorageCallback, rememberExpirationKey, rememberPassphraseKey } = templateConfig;
+
+        if (typeof clearLocalStorageCallback === "function") {
+            clearLocalStorageCallback();
+        } else {
+            localStorage.removeItem(rememberPassphraseKey);
+            localStorage.removeItem(rememberExpirationKey);
+        }
+    }
+
+    async function handleDecryptOnLoad() {
+        let isSuccessful = await decryptOnLoadFromUrl();
+
+        if (!isSuccessful) {
+            isSuccessful = await decryptOnLoadFromRememberMe();
+        }
+
+        return { isSuccessful };
+    }
+    exports.handleDecryptOnLoad = handleDecryptOnLoad;
+
+    /**
+     * Clear storage if we are logging out
+     *
+     * @returns {boolean} - whether we logged out
+     */
+    function logoutIfNeeded() {
+        const logoutKey = "staticrypt_logout";
+
+        // handle logout through query param
+        const queryParams = new URLSearchParams(window.location.search);
+        if (queryParams.has(logoutKey)) {
+            clearLocalStorage();
+            return true;
+        }
+
+        // handle logout through URL fragment
+        const hash = window.location.hash.substring(1);
+        if (hash.includes(logoutKey)) {
+            clearLocalStorage();
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * To be called on load: check if we want to try to decrypt and replace the HTML with the decrypted content, and
+     * try to do it if needed.
+     *
+     * @returns {Promise<boolean>} true if we derypted and replaced the whole page, false otherwise
+     */
+    async function decryptOnLoadFromRememberMe() {
+        const { rememberDurationInDays } = staticryptConfig;
+        const { rememberExpirationKey, rememberPassphraseKey } = templateConfig;
+
+        // if we are login out, terminate
+        if (logoutIfNeeded()) {
+            return false;
+        }
+
+        // if there is expiration configured, check if we're not beyond the expiration
+        if (rememberDurationInDays && rememberDurationInDays > 0) {
+            const expiration = localStorage.getItem(rememberExpirationKey),
+                isExpired = expiration && new Date().getTime() > parseInt(expiration);
+
+            if (isExpired) {
+                clearLocalStorage();
+                return false;
+            }
+        }
+
+        const hashedPassword = localStorage.getItem(rememberPassphraseKey);
+
+        if (hashedPassword) {
+            // try to decrypt
+            const isDecryptionSuccessful = await decryptAndReplaceHtml(hashedPassword);
+
+            // if the decryption is unsuccessful the password might be wrong - silently clear the saved data and let
+            // the user fill the password form again
+            if (!isDecryptionSuccessful) {
+                clearLocalStorage();
+                return false;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    async function decryptOnLoadFromUrl() {
+        const passwordKey = "staticrypt_pwd";
+        const rememberMeKey = "remember_me";
+
+        // try to get the password from the query param (for backward compatibility - we now want to avoid this method,
+        // since it sends the hashed password to the server which isn't needed)
+        const queryParams = new URLSearchParams(window.location.search);
+        const hashedPasswordQuery = queryParams.get(passwordKey);
+        const rememberMeQuery = queryParams.get(rememberMeKey);
+
+        const urlFragment = window.location.hash.substring(1);
+        // get the password from the url fragment
+        const hashedPasswordRegexMatch = urlFragment.match(new RegExp(passwordKey + "=([^&]*)"));
+        const hashedPasswordFragment = hashedPasswordRegexMatch ? hashedPasswordRegexMatch[1] : null;
+        const rememberMeFragment = urlFragment.includes(rememberMeKey);
+
+        const hashedPassword = hashedPasswordFragment || hashedPasswordQuery;
+        const rememberMe = rememberMeFragment || rememberMeQuery;
+
+        if (hashedPassword) {
+            return handleDecryptionOfPageFromHash(hashedPassword, rememberMe);
+        }
+
+        return false;
+    }
+
+    return exports;
+}
+exports.init = init;
+
+  return exports;
+})());
+            const templateError = "Bad password!",
+                isRememberEnabled = true,
+                staticryptConfig = {"staticryptEncryptedMsgUniqueVariableName":"84d5836ea9e7e13d115af5fcf7f9b277a7595420a1e174cf7af16b483edfba8e42fe823e52a7b5b51acb1c6e00d03b59adb26f6d3fecacea8030b3b33cd9c272919708aba2c7a7ddf6c893ab24f887dfd356d7ec84cfa83dafd9667e4efdb6f8c6ad2230df5e73c07a4d41372916a4cdbcaa0626230e1b84939ba75e090b96be64c22996417d269c942fb0ac7cf07487584b90a1cba082dd59c524afe3bf4bff33e74d6956cb6fb871683fcd375709a62da3e5eddff798732efc1c245040af43b5d068ef903a471c9b9f9469fe65c5fbb8bedf859a558250623d790a0ef5a41ea35c50d8d4e080de7b774ad9ea873beaf707ecbacaeedae6769cf3814bfc8645751d5821b26574451584c93c428e8045cd40f8e17a05984da94be09bc8ecf7d6d94b50981876f56b6a93d3828ba3f26253a4547e71e7d1759e3ac518596675a469e374dc73ae1418d35cd06500f6f9c532434545529cb794b33c5fde81187b5b4b7fa13a7d9a860b75ae64df54674a6185976e532b2e7fda75091b87b69472d23e2822365b8e23d24060aecaeba46edfd840c0d13da3d639c04e5032b2f5a6bee920112611d02e662346559838283e9f4905dd4425e8b7222905a0671f77765a8df98a506c971d0c52f5f157a6caea95813d14af8627787f450c8f21b217ec328df669644803af4dee889e48ae5401d879c7b930a20c343f27894ec6396296f08e9c6b1445fa74aabd7724ae9b8125dc800c67169e3990d3468e0efbcdf9bfbed64ef38b9901405440b2e78d1ef0aa06714ae743d20fb5930d28040e479c21c622733e8b586350d94edceccc212b632ccf00ac9a28735ea34ee4683105ee4a995729a3df2862ef5d558a17edc4df972d979d7651380d51283b9d8ed85779bdb7f6d8b4332604e67e22ed85d04b70ec843ae29a5611eb1defed0c3038a8a71ec999e73b484bcf9fcdd9d97bd622db02ca0d6dfd554c5f2cfdfecfd4817d385223feb7d5139a8196cb1bde34489c2e870c150842016945fe63bebffcae2e50ef3c9b6fd1f35f198682c25b574c23c818d8838f236496e2ce81de4c76cb42fe586f846a31735507bd50a7d02243f61a605ab77f8cc99fefd1952b7e944e6d86294fca936d56a2a27c428576a9f637b8a1434f87e067ca952fd31a22d65729dd71b87086896d84c80351de93bf8e4f1af51041fc64b372439300244ec1f7ed96a1582287c7be3c9a60a3b7e2ece38dce9bf4f578a43ca543d9fdf4dd190808ee78f78f8dfd07f986f4cd3a01a6fecd5205365219542307a78e2e9b0154482b6377bee388f6fd922cf2e778722386e8930b3bd573ab053c605a53880587ceede2bb85188d2d1f6098795ae48092790d3c9372ca128877ca348530ceabb30d72d667d6207ace94a6e06f14cf4c6e51ed44eabc4c60dd407e302a558c9a60b7468f9505970d4424dfa3b23024e377e8cd4e370b37455cc77eb558350ce368df1e967fd0e2156bda517c2c3bf38c2cbe3e42f0dbdd85ff0daf3a5ffcafe23cd58d4d07379ac5e5189e2e9a645492b9ba6ab14d63a30b0a1c7267db3196b3c46a17c4d36a784cf5dfd04fcb1d3c7f048aaee180269588f2e1482c4e0886305fe87f72d6ef352248f6530d1f8cc55f3de630f1f7338bff644efe3f94d68a037ed0445bc6b840ae7c76025105e26bfe5f0aa919550c3a88170e06ed8637c953e1e5eaaede9d2e04b44a0cb55df2768c44dc342b237f7b560d4ccfe10ce99837861045c58bd1cf2e972971b3aeba9537ab866bd433a0f6774b4512c23a7b5f60001849e0046b0ee14e0f7817a6e48202e84c8f9f12894a7204bca7f58b4e887137889a0531b939ee77305740818f8b945ffe0dfb22a7ac001e61f0298cb17c65970b8d835843f9b86024bb56f954e6f0bee0ae62b83ab207e930a3b5c5802b23cd2d8431a725bab7d69c275bb7ed0f0fbd9a5a7ee3a457fb626a03c5f947dc6a7404ed3a775a95806d667c52a0c5f80c375425eeb3fd0baa4fb57b089c811dce5b0a4b3edd437cfcc463ac7a84bb29f1fc469cd0e3fbcb700645281781d7562b9ce9790e07a7122e56c17b88d9b1ea1ce445655f9403a7977df8ef0bc44544d393568ab8c1811298a686b9e75cf231d40b0601194f7cf4655e2be38403432f43e173f015bce8fbe1961773a95a7293a400ddadd7826ab9adb8dd114f6fac25fdf970ff9dc71e6ced0297e4826a4f6934c48f225e1f19b088e5fa67a67589abf7f4b3480aee4ccc569edd569fce02c894a32b22fa51513d7ebb91a5727dbfdae7f78207b1bd9c5af639956e6f90db80587949cae7c1631cbab2367dfaf42ffb24af96a3f9251ccc2a09a64c60c0750ba51c31119a52c81acc7385e6b1e74efce8ed46a8690876d71244575b5fae1d4427653918a127d188a32878e6d0bf32c27973e1ec3fac1a3eca581dbda4e2d2ecad13573dd658243366e58f95bef644ef6ff7fe1ada7dcad169f60f240ca4834f1a5e0fbdc39588c66fa61724bf97efdbad4e61d694307ed56b301d1fc6e007dd5065248c93eac3344902b15a242ace10ab8598102f9c10ac2a10b61dda6a4389ce1d700b9578736ab46c3f7945dd89f27a0895a4b1dbc89eae1569b6b1144f06d2771c7690a050b46efab98f2bbfd5e0e698403fb21d1d0e98933686e13f10a44c1f96f7fbb909b778af7f8d76755d9c029e42ebf9ea86437374453ed7d9676d221d2b670efeb5826dbef166ef49697eed7c68ea0e3a4f3ab8f408dcb7e4d7615bfabe14864f1ce0c5a025e9f6dca0bc390a31700baf8e7e290157136363c9213f5d17044f9101a16b5cbe149d59e4da25d50f9c29d818317d4b3d6dbe5a1de384ac538549a90c8ec4a10a5cc39f44edba11d91b4aceef906ced6bd515b35adc01f50dea105749870d1a9c16e59152d0b695bc08851d3122722acfaaacf2b955eda1fe5874045fae6b12c18ae43024a597613df372e193f3093b392cf20c8fa8f7d9fc576ee3f6b6eb447e4fc607ae18eed5bded186bc6ffd5f79c5dbb0f89a356129a6981f029cc2f2c01f35aed37a957edac16d9a52cb059d1fc37cde0954532134d7085aec3cff2237c7da19622927e633f19d99bbd2dd1c7987267a613abc931b0337fc9bc909f113bd473e37dea248cd10de0fc234e840c5d66cb40a62fcb62722fd8636cb3793a4c0d9fea9a59ecc6a39e76b9e378337e940365e94a1579bdbe14455b8959c402b898286d2bab345e774af0bdf169c36e3e8d8993a7ae59150f5b52f1ccc8a53f6cf631d12be55584c649e83e5e44fa3df0cf272cf5491fd1c6c1200382082acf099e37585196ef941ac2b763df7c31ea2ff19159e6f9a574fba57a234df0d8cffc8169c8803d2b6e9e16c79a4447daf6cef1bd38e640a4cf8f81f59bd57ecab4e4010822111b7e51abd7b4cc11904c9518c5c9e4ee92de224714e09379b6d17fcfdaf85dd3dffad3206c1ff427850a91573af1867fe0fc1d002df7d0735778162b3ec95e648dedf9a9c9efae8a08a0c81e58a81ddf5453931e277f5afcfee7cdb0081e3f0a7b53b0fa3ef1eac22e9f213e62dcd2770c39e3466038932782999478d67e093c7f4681af95be0b413861b037d24c342bd4c9e837cbd2704aa30f578e0331a22ffbf40c8a65fdf1cb5e60d66a39d26cbecb09e98f24bce944a9da2cdc133b0d74cbe0b92f84b16faf589c548fc7f70157b198a04b423539fc588de68ac3751434f5dba3664b6fb4694b48def6257abea49fdcab112ab42d980ee2e01687296c420849a000e98b0d4730ab6e43dfd38d3a909cbb819cd5fb7a96d10adb419b02240f3ad5b493e94a29a23070a10c4eb5f83aac042bead442ca8f1449473c02f99e3e7c32679ccfeeac73f7b1060b4cb8b7f4fdfd0653d0efbdb80eb0ae7c20f6a5c8fb3731623e53e845e1de8e396d1d2f82d561a75a65caaccedfd0705870918ef0c188e6cef6ed583b41968366fb4e94ca4e8e80a78600ef2a697646d236852473ccce7b44f2fdf8ba1ecb8e7e57bd3f16df2046ce95d8d6cb9077d2705e76484a92deca9bcb88e7617dd4f217cb3aaddeefa9c738773864c9c06cf6359dbc94d5eb40f6213abf3d18a342e946a3a1c74a2aa6b3195523ecdfdafc2df642e2ad943c6e1b4630377bc5161f3aa9023ae031531af97fed3badb46ea9c63c7a6e85aa98894fc9b151fe4dcbe48ce2f10ee11344066c6deaf9567154badc90dfbff0c7aef92d2948566aa5c47edd0300e801cc52ef36cd2c45d01d5cedad244adfba83327f651b269f86a2c92083c23a85e6fefa79687bf8643033cb32e85c045dcd78116294203d906ba635896ae193d3c0195bf294eea539966222338f90e5fd4ff9feef51403ec669e3738753c932394351b047964f2d30210263c54093e50c2ecb16612e2efa9cd1dfe5c902d14d6af6c7dd92e1f2b493a10ccd26125c1e076d3ee7a16d88b39c3cbbca0e28073c44cbf63a4e1b44c381740ceaf65943315efab59610acc2fc051fda6ac91a07505520835b2d472aa8a6ba9b3b7c4cda1eb753ce218d5c07c2d33b6facace19e8435504e8a5a3efc203a17ef5fac08a1b0062303ac0259e2d8d6922d412774c16fcc5fa138c621e5d94c8403ccab941d62b31d55baf99edb546a59837855688925a55b359ec220aff92aa0bb7f6a3d9878dbd92218ce8c9ddac47f31319096bb70c62039a39596062f5d6ab6e4b744a3651f24b389fc75f70f091b935da39acee861b77c31d5e120d8a76860e05d65bc56ef93afa5aa40cbd313529f186141df4c1cfb70b8b7f862dc96038a9f148211d98a10bac374490b0850e714cfe858062ca9034395e6a0e353970303b9745865fcd17ce51c61683f2864c4499a9f6e5b1ab410059a86f782dc76c41fce0c462898e91ca23542c3e16d8843696781f1edfc48d356dde7d4b6a560801292919c6942b0672ac32771335b59530df4cea9450e217a2ab9877bf979fbc5960ef435230fa6c350dba0050e7b6cd381a886d8e5b8b93c8276b8e10af6f798a38587d5d018a21deb553e8072fea3d5d26b077d640c373ea4f6c28aa1d7fa60670580a95cda146dc7e6195b1552bd231b8394a2530e6a159c69cf5e23d1ccd82431e185cacdcf96a70a61678bee6ae775e57173d4adb78925f1783aa22145d6d8496a75d09af14f95434f13050bf98851577c1844a9b669460641da055dbeab50ffc62f397c7a03283e2bc76c6e3db9da9debeaf48868a2446110be651dad34b987730851dd5ed574257e1633911310798a152c8822603db50c9b8bac70b3f40879e38fed15210f1ac98b877b127189faca5bb02781c0a3c0eef8a68377f7598ab3ba4d8d718d617881b807a7fe746137fb0cecc4a74b813ea83fe647482202ef07cdfc2f9443a26b3670605b89a2acf159902d3002db8acd90e08606554599f6936a7c03486f2a33bd0b16f7475f59bf5a72b35a6e6d888f388aa5dc9db536096e6d4d38219c3c84c278a00c105ef6d2ca5864a7651f0f24161aa74bac3a8c8920d5c9b46145097fc2283dfdb24522cc1d777f636cbadd4e473a8bf32ef922119746e0b753b4fec68e0eb1b38d6024106fc19e1d09c7b6c5333519396bd5f1eadab9c7ef71e18d4977c931da540ebfc30a55b09ab8e9b278b6ccb9c0cf0ca51d30fd67489f77976099d10b8c64dd051132932d15692a7c8ec78588dbca8b99a0ed8debab5f035eff731bb13fea9be95fe4ca653c26e8e999fe543345ebfb93e3867631bb6e5bdb69416df0d0db4087ffc5854c5acb1da568eae5a0b93aac5ccc42ccf9b2c38a4f686463c42c6f7d9745acc7dad375cf77a37c6f890ea14f0ba8f5a66a467805ba167cf4a47f3e44de277c5e05931ed3dfe53ffe0ede035b6b6315cb34b27567308667cf449d2d4a9dc7ef42f8495c58fb7377b2a0c2992a7d37ef1f2f56a4f192e3f2939664df3a668b1922d1fc175f68f302e1a4a40b46366c9ff467a0131660590f1b6787356aa770707da40606390c2ba8491ae42766074d8af783e0586a1d459afa36fa011fcf17c3d1fe1995467ceaa5902a4b1675091a2ee551d31ddf35af735520c1a2bffe4934e2ebd3b334c07311da50238dffdbe93cecfc302ed0e8b2d353d4eb055df8ea261819333a4f00f3acbd70f1a04cfb03775b0bc7718dfb32c193c36a0f401d974f250f8c51f424447a02970de03e67ad7739823a085005c02e5b8d685d7f60a3a669ab91eb1ed610894e68f43536c2d976c39e742fec39dcc0df7f95467b2ca2151cd4f5b212101c1d19ca8987f507d92f99e59d6bee114c6c88322078df8d47c02eca438498f1bec18166abe2ad9fb8545049425e818775d30e4dec0e716be01988b965d5c6533db9c82336d690c801c65bab69dd10c791442ab90f63dffe29d02f25433a17794d3fcec3e9c137007a8edaab0f2c30cee0f79c51da5d0cec7cf820829c3e34a055cfc252ab063524d0f7f41f426c74dce34f8f233bfcf827600880e3c1a39998b39f92031a83c84e6cfa937cffb862a671c3f009bd3920b9d50db13cde1ac9228c11907a345626e3007819b75e2d4c7e25cb474d651dc875fb85b86284eefd4ea94dc514f6d9aec389204e4e5baab8aeb9b676ac7cf3ffa9218de592188e391d3a8b5f6bc8afc4d95a92c07ef8ab28068e2c9cb00fb01cec670504c3736f5b8e5967c3818f87f9fd89a4e87be46d63c7c3c989eabed1c3a3d9eaa5179f27f96535005c7767299a92d1d8a377e749eace660149923f9a8244c7be9c3e0acd87c7bc9939666b6123b73ffcbc35d0366d1117640b77af15994ad50f00f98f6cf0df94fa4b12074e76bc183810d31b6b633e072b2325c0782b2ebd23824780ca8700c59bd676c9e65470ccee76f2c1430f1cc70ec1e39196aa52cd9089ce12cce73da2cda1348708782819a87cb69a7e39f4ce2ef6011eb4218adaea658f3316ab7521ff27813f6f88473a9885ce6451b606833fab9a8b710c547e435fbe4a90d6b223942e4f481d4984be90704652600859718197aefad373434c2c8bcb74bf6b553ed74244b017c0d8b0e9d762b507fd736a34e22840b25723da4aa05e01e6cbc078d938cf2c86800c1c8da3f2e779ca892aed7bf9b32cedbc50d450b5b6f845ad976d314c29b31f127afa2fa26fd6a4ca18d04102d1faa7b1625d4147a0b41714ba3327292d331e484423b583fe54d3df6153f0442ee0651d4e2ca5ba5731b1410841cec284feec68e6d8cf1e0d9063f61289d35eb4fbbec7d37cf57619ebf4c14c764a66575e9e0290db59824392109f9cd48531ad54a9dc57321c1f10e076b4547b7c7ab02bde06c9aab7c90218caf520677cbd3741d54d263b4e0a86bdbc5456ba5306355753ef1792baa8147180296132739a3135ba0328a213043c3234c999f94f928c856b9831cd733a696cd3d7320ff59461c9b4d0662b947d5c5d547e139864e336838b54dbcfa1c56cef61d7084f7f6c82cac0e159d36914aa0194fd54eb9f99923e365a5abfd14ef9fbc2c50c373e652d98df111739776ae75a10dfbff1b01820cc96aea3e392030d747cb34884dbb123ddb203dabbd680c8756ea414dbbf7f0a0147726be9bc7b53b21a96e9843a8b34effe74e71b269fb779bb1a3790e0b73326c15589de4396269705fbb5f1ecec58b2ba0e7ff38dd2990825f8d084a8c0c9a3aa7a7f32da9b45f9dc771070f8921e86b3031882712559cd1a410c1b5837a8ccb2153979a70c70b72806965f2fbc661e0912d7f72c404ea818ffb8d93e8e43b6d479388b8dfe4022265521dc86d00a274e9e8d65bdb666925c6a10b99ce154769cbfb82ccb05a19f693f8976d6fa79a7a1725b6de88ff6f4d763e7fe3d4f8d8d96a082b3a1a9524a37429bcb5732fae988ea518626df645fbf7046b319175d4bab53bfab48355a50873af22475e3c68c291f686d3e7548b12e6f4231c9b14d9d2fa8c38507fd6f4e7f4be2e92e906d0b036727efe44dcd700eff90b7f6a89312ea545b51836a06aeb8b1fe77b6a577dca2cc84b568cb6460acdd1cdb2a21a00d53bb90951347bbd111767ff709709352b37a1435e4bb4c9f0cfb4d3c43831193744b6602bfb2a1ff7bfb7d453e2f531092e11c592a54c1a0b87cd506c85190ff463dae8a13be1955a8ee2e6b3b977c27949ecaafb199e2f255a754a2d969526734585e2dbef4fcfb4c0ec395e0a3a97976c042316e0d9a263612267678d56ebc1680d76647402d41e8f51aacd3b40f83ea041e43c2c65b944318293d36bfefafbd76b2950da97bb0eeda18598128b594d517b27be2d6edc78bdbf4690ab02e203a434b4f214ae65da94121ca83bf861a31f4a8d0a2ab0ba8e36e23a052002a25f5e94e131217e37e94f3541b85d62ccfc2b6bc33c8d5518c33be495605c29039e706876e186264da7d7e5d84ff73f0f2e586a70eca0918e1ecb808116a1fa994cc60343675a527628e5a68dff66aa0ba3f4f930c4383fc46bd3561cbf7a5bf14be8368fa207021088123ad13ce80a8a78f6d5b37e6295555f3fd10c727c3f94b86cf0b9126d6be56ac4f5c21db74002741f83120dc1844d1f8ba30dbc5b9132e49b655918a3927999115fd143e1df9d64fd418bea291ec59085952476f656b35573b112a54ddb0962d3ed21da805468f70e9d8a1795c3574fae727c74c6a087526be1cd0ad1e7f865673fbd800e00bde175c2c71ab809e0f47f62be51a857b4adaa872902fa1acc956fc92a5e446f4671003d20c0a442f7ebed455e2481220f89991510d765d89f4240aa5b144b56247e51b0063bea9c53364eb6fa4c3627e7d68123ce7deca41813067be80001504c7a957cb65b8b3dfd6cfc4bfef78a79cfb57926054dc95cc4a221591d129b74ea572082270f6564e29cdf1699d4bfa2b1eb6890212ff54005876a8d57971871b01dbe2a495b392b635205e427014e55322f9b697c8778684bea145f959d7598cc65b313408c0be29a48bc49c423e1e399860861955fa26bea406492e95b91e15cb6ff3edaf54c97e6374d571d37e72078670a4dd00cc74760bb4215d379e747c2a60ad18a6280180ef69ec01382720bd132cc8116de67a942b67ee2c86b1ae298ff9538e1de498cd7b475c0732ce523eb6df5ed165b3b47641c04e63a216465478906292ed91efc48b16569df66db8bdbb2fa8e548d934f2f849ded3bd4639ab0a513ae70f45dc7faa3cf7f1a4151c0ae07b36eeb13f0223ccb023806f4da5cd63b958d05974a1f602a4daca8aa7c5024be8a6742a52418b4829759d6ffccdf1ba8cc1865282c8d8e09cf81a4aa0df5bb50a7d536ce44dd03fdccbf0376c85610dcfdbda00affc3a5b9689a04c753b0beb969faffe1e7b100f1ffe4272ae1430669e0e089e8fa558496b51af0a5e21af8e8ee1a9950cc79b02958444985b9a4c4c4657c58d445e463b306ab456b9cf492bb05dba9676a90a12e760a0915cc07cbb27b67af27db141ff5d4f6fe240c20dc732a319b27ba69bf06bbdc4330f6928db5a1a86c01cfdda85b155468d0c93f738c79906a4721dc10ad1eab1c5b4c11f00fab018bd6e71277c68267f584e7452a19cee4dab4abb989ce4483949395e970784ebe498bf1e140034405e14900e78654b6e77ae22faefe8b1c88d14251aff28477d296c44daa11f86db365bd1957d2b2c05d28e3302c14ca22bab572a2c32b7d6de8dcfac38be7abf16099a7e4f69517e59ea72073a382753fe1973ef3407ca8cd738e42ea284110a9089ae24f2ead178d620de67bf44789a13ede29f7181178c88d2761c572eeb968af782eb6a786eb6d1b6e6bcae24650ecbc7a25531622b139965081caa865a574a0109ea53cd1e5b036b53ba02ef322d420dd974f42bd11ee7b7138890f1bc2858ccdc67177d2a76c6fbed1d28ea3dc212ba45f2b72723c3d5bf9666181c14d0dca3fec7863fb0f12b672bdd0e55788338abfa58206fe17a4a13628660e92cd407d2dae680d58f8980708a2db4f667c78bc4e028db26e117d35d1fa5f1dc5260886e28da88acfa731f1ae0757225a8bcc32ff527a8d6607d8d224044fe91560acb8894e469719982d25a449c314a2d8487766d2264464fc9dd04166d5a1f279d6f04044fd60f433c68ba6923ee37c188a96e4cc5c66bda0ae6ca4104ffe2db9f2f95c8fac32c9edb033deec01f6cbdc98c19103578781dd9f7e13598809619d44af740142ecdb8d3a9c40868074f60fca11483055dd57873b7e39da502feccbd8008d71ca83225b792fabb88aa0b500a37b9c26770f0ec2ab2603e9dde55b630a64b838040f7a7826d6a0d9809d92ac784d557e7ad5f916bccb4d3b64916b18782158b58924abeaf7b5c65a62f662f6816e333b97326e07655322ac630df6f17ab0aa7a47a574ab11ced207583237a3c83577cd946382e21a1a94794d016311070852db1d4dfa436974d71422b4848ac248ac4bf40da3b46f877746dc35b61dc9875074483f58a1d1786837fb6230cc6568b255d84113e2820e0d0150e444df22dad974134d850b523d5daef17219460afb206cf1ee1d176805b32b1744ceb0cdea75e04f749c8562fc148f86a0946bf9284344a4836c1cf161f14a0754eca1c0ec6ffcf19820b78ee9ea0c293b2a7496610d0055afd8c9894e3683ff38c0dd913b9068d338e7e0c7ef00aeecef8274d96297d001c80ac0af5c94ebfce12ad9480a5281e903a87963bdc6ea9e6d9f6fd09a152061ce9d73539934a2af6cdd2be5f6ea43ae90a9e950346df45d36f7c0a7567653a52d5c071a86957cba8731bc2a4cb9942851cbaa559382812504eb67ad46b8ed826d71cf2719d2df823e1afb3fef78339428a2dfd30200ba2b7f611c037f75ff49cb0b5a5c1e3acc33778e64acd6d9ee01cc15ce352155b66f0ec78a4e6961d7146b9180aa327a9cd859267eb927d29d00b40ec11801a0ab8dc55afb2ee641a65140664def6028c356dd9ab96732c47901f8d5f14aeb7ada67f42bc3a629fdf2ccae571d045376c19b602c97da5dd117df319202c32e56e13d0bc9d5417e83fb5d5dca6d46af49f562843294a654422eb757929f15030beaf59b9f2aaf6ee5b004a51b5bae544bb6f4d4f9efc98c979319a9f7a7f834a7a16c23990b53ab9d2b557bc5b3ecb01037904e9837afc34d1ad3fc676fbc26592e55aab39a97936ab7d81370ef72837d941d33c83639d1625d8200116c1096a9257b2d0d7868fdfc018c32c37463886abf79f9aa78ede2c4e2cb555eace1cf106508b2895825c260271c06657ea4ea8abc2d83d847a06ea63c39ef36382843cd0ecddf536868c04a520980e3ae38f43a56d9e93346175e813b5115ed2794adddd4d479892a0a00494dcc77a9e1d513a96aebaa49ffef12d661a77eacd6d68b8a2d3b275479e6a0b57baed1c0b2126e137f6e759d36a5635d041fc9099ef6c6d2f5fa96af27ad197232338245b3337db2774f550d77769fa68b6c536669c276cd28e6f19a1e38436c7caf73af81c13292adc5228e89f94d1fec4089726bd2ec498896a8338e9b2311af3870865eb9a0dd8261c09499739eeaf7972d443e02b3b7ea1669d520382b1d028b04cc5518acefbf442a017d10e6e24db97d2cd450bb27f8ca7e12060280801f2b26bb5576c434a44d012dc3ce5bfbc22e4888e9f37a50a290cb746a4ec8d9e8a96146378aae5abb7c4827286d43e9fa4ad1830fdff43b9960a1219d06405999cc9d842d90d257cb63ab13c34e69761da36f50de1af0567b6614904aa41b0c33a31526b2b770a7a6eb67fc99316b56a3ee380c100800fe808d5235802e9d243426b5b8a0daf33925c1fb9a204c17ccc9db2a77fa0f45df5960ba82b90119237bd066857e41468a1f742df8f493a587d970f23f8a72a8857af9d0c6650d6d62d0bfb11bee44564b34956665e122e969df38f64815c832963e1e2edf505ca1a125a1876784c0798772ba7c929fd3d4a671351cf173287d8910c43f5fba87e80137dc939d6a65e834b54a456ae90db491b98051a58b94e5b7bfe8536f17893b977097d9e0501ed82f1a60aedf118ac43737527f6264057377a37644e0b1229eabcaf6d6460f21bca26c78e99c66bf0556f8b63233ebf4844aea40096645bcfaef45bfca6d17cec054ddc1d6f29e7de0d5a9ad9b462c5bb2905f9c9482b4219d9a7230c19be64c096332ffac1fdb102968741d34bd919d4ea8474d26e2b70840ce2faa11f7d065b430845fbf6da0e53932b212998367d58d32063610d5502e8ac3525777b05e0f4839de00188765834d5a27d201fc5a50bf565fdee62aecbf5a1314347257ffa52e0370dcf0c4f6b87ba1336f6c77631295cd25cc4be8782193fd96fa4b7dbe269e7f9e403a9417d86105e533a74a1e31d669cdc6c64bfbacf2a3a22f8b6f3e0769f115d6e56fd0eb872abc71224394270cd927b69485e19be73cb8e37923532505e639d5d076b5e018e9e4cf919e41eedfde88c5b63cdb13351e2f6925e140153fcedd09d1bc641230fe0dedfbd708ce3936584838c6e22a142f7d385c00ae6277bea4ca923f0db91e4abbb1231e2158476a0a590870625360b91722e0d6e7d6cab52e0f42c24587e4294932e74519ff6ec1c00ba117795ea3c0cdcbf52f221a326c1ecf7f6a1e79492509734eb425d3cf03fff9876902c39dc9bd7b493a89f46c56d525b8fc96f79055d7ec68b4bae7188e0cb091f5841404f87cb5a844e22def40eee060cfc518de3381128388bea94bef28a710b7ec07c705056015ce27882e5aa5259d590453ae64939b6de37651e2cd7ac2dcf33f0549fd5607ccd1f5a5747d4cab6d22da6dffec87b6d45cab8bdf175e93317112461c234d0ef55158e84dd69d87b29b3a497f7a8c0242a636c005818faca552488727ca8d563bb3740edd44388ca15629ca2e62665f3df1052f76213dd8685eca603a97ea959069cc78ad89c3fec4de381f6a73178a36c345d593da7215b241064474af70e8ef6bd8547aaa4cc8514b3707a3c862d661866e87023e5919e81934d9b1a09a14ced7e40185c070a83a819f8ef62a8006545949e4803a1856fd68a060be3ea17a0ab0035e422cec391d7888ec97c220b412288cd41103b1cde3b3f874c5a79b73c10d5d1d1f9fa05fa3fef3de84b1450e253398b93734fff663e5303c18909664df2f36957ae31da483940c789a948dcaaf78974ba116fab0a9e46bfb47f1f87d40d24e81547c4608dea13a8831bef22f17a1c3666c4928491c5d596016c413900594a2b3b3f62388fdd9ca7752cec75509bf4abc1c1a051fdacfec96bbc851e547c62b38306637136d26c4ebeb7feb0649a0f155d516610d3e2c3020cc7f96035f10ffdf11ec355b59b74c06d1d80af56866863d3704461a0563024a321c2e7c10ace32052f19ac42ec56c91f1fd19156078954d6b630b3e273483dae1f20ca8d01720a09d4698c13237f820ec4f339b05a4edaf41284ab5219f809dd0750baa34dd19d003d536530a11e9153858ad8f16c27e24918f05f19eeb9e5f9902ae5136e71bfee4fedc7a51955c8aada812fd4321c15482e8118a58e634c5209e26d6538636d73484e4e88ca7d98fb05b4532b961566c22a2f22f6338e94e27ce28f02fb06e9758e7b0068207c8875ac5d68bc99896e5ead607159df45572c2ed433f3a6b8567714b79ec76df4eb4ee5cc6dec371cc6160e2c7022087868116b27eb3208c466432eeb0d38e1c5ce1a291cb98f0d63aff347948af9db8ef4e5179fac7324cb1287ae9e926012c0f6886ed75e540fea6c28749e5d372da21fa52b9d5437fb3957710f3ee648d3f63c25242b16b0e128b5471436592c000d03a3bb79dfc9382607973a562ebb3db527bc7719e2106e40b6c7d468090c697c1bfe51ae8639bd3f8d7c9b3375d5304a19db20081ddac278d686130af5a09c37b7b55a80312096fcd288755856a68ab1e3c5fd70587ede099729cf91265d85ae24574f3e5be24aab11ac41960d322e389c026680753337e8e023abc4d4cb425b96d50b0e62b2aeb3b2e4e30ef4dd4335469e7a5cbf7a7b08061136d7f840f23bac54ab12969b2d033630fa1be83b7df36b8544d7eeb0d7a5b3547da532e95f6ad90463110b67c58814b09a2aeead1fd40463b275f48d1d9ee6581e14dcb9afe27a7815761c207080b28f22b7a67bb4257f2b54bf6c05755f10413cc268e597683aeedcb4c0caeafb9960d92db4ee52716be46212990e7fe7d5afb35885a69d67fb3bce79ed20abba26912d5585262c330e60edea6458d469e89a94ac2d55f4f51358f265d3cb60381ef7b98c92eccfc6849b22beaa4e0258baff06b8a65a0849d14eaa61f8288d27aa92a0227844404b96be415036527630f3abf0654d56ae2e4a58fadb1d031f0cc303804fce3d28ff883d82bf96e97acf714ae46f2563f66f5a1e230d8dee876f8fa0ad27418a276ce5884ef3b9024c23b7e7cf65fa13ae80245f436a26c87b1ee77079179b502f948ce9eca77801cdabfe79cd1e022ce775c561764ece955c8aec3fc56387528708bf541b45036602b0b4c3c1a7ed6715aa9ecb41a130a6ca416ec0423c8a48712f7766b0e1418ea14bedf9098c8c2b7ee84e57093d1f6f812f37ec9f5061a5a0640745b6c1270a12559f7509dc6798ed2b8be69d49c6be88ce784bcd032724578ee83edc34a0ce794061351b472a507da35827ffaee1e058b44f44b5a1b849e609c8516ab3758cbb89330a11ecb238ab9d5e36f49dabb6cea153ba56837209eb7f024f5ab550b751b7dd36f7c6e56dcb3c89617f976d961c7dfd453dd254116ff689532fffe24aa1621f368dd9d2de5bd9afd5c5874d40051b769ff0b6e8bb7a6d0003a8855b0d41e3b8e8afd3f9fdb22064e4165f416f968d683657060a067f249acb0cc7635fae5beb3078501ac2c6930fc2bf79aaf22172f67443b9114e82b787c03cd5ef80153743f000e9f828f4e106a805ab404be01d767981d048a926d1f21270b70060c9cae202a3b2e74d373a3c5012e7bb38a2baed2b40e3dfb562228e21a8c7640479d1fc0b7eb0e328ebc6c740bcaa9a0dedcf33965c442c5f765bc2a7478c368f2a79f6261068939ce6c0745e844d60a1653bfd8303159fb0ce36697a9a46413fba4abc4b208937f077269cfb6a444a4a6eade454fe52295a13717adb834cbc049d3b3d84f2b538022cf4401707778890f0140d7a0ef53b404ccae4a85e8cfa352237f44936b4a721d93ccfc14fc193fb5cc37bf4b6e6c20d442de796c0a4d3580c33ecc8346d9a4d585c974d6aa675eb22604bef4e20261f7c6dd8a98c72ef78b3204b30b64c60f2ac859bcdbfdb449d8594aab4e4a70c2f98b2accaf35a693da4fce44ac905ff516e4a63f022272c9eed0a3314dd4aba8d8b1c6978a3d4ef58027132bd5819d57db53b93c7b47fb085aa5db67a2e9ef9ea06a0341ca466ef7a2666b303be8a03d8bcb9c70f8a09cdb3a0decfa418812231abacf597c6242b7550cbd4de6280305c36a950e42196a2aba836923ac563ca22a23703ef940322b99430d5be7e75b280dd38b9c5b068b7be5ebb77a5d75bc8fe6899dd78d487336247d5f7afb708d386f36af4059f512332cd97789add30ab8df23faff7c310411e91689d09d58e5ff233c447734eaed02d3f2f031202ff8cc1d80a2e3614bfe9ab455161eeb7886014492124a5726f1bec0ab7254ca96c2f8425830f17a767b06276e1dc381297b2f25b108899bf66c9b73ce4d156a5fc33b72a301ecbaee505dafc5c9e4973a3565c202537c3b7941c9a531bb4fc0b08e029734b20a6a9859ae115c9d93d63f8fea661f3bc7d2347d0f1fd1624d7a2d369384e85b79849265b1d36674ffdba66f36b3c0fea106daa317763f940289c9de1b748812e611ac44548b8735f1c492f6733d66a6db6f4de09146377fce1b516e1c7c7ca156227ed82b1a5cf28789e9d179bea074dbbdeae77ec965eea261f62bc8300938f15afcf93cd71e5cea5dbb5d1cd4993aab65146fed37f6bd23a82961d874a13457468310aaaa595d44c51b2f6c187d304962e9d8236b244365a9f71edfbaf4a1744a0609adaae04e5dd6c358aab5fc0badcd565437272925704484424452daa22f15f69f4d74b11d4d8a6e98350a314c370dc8a88edda5ee08c1b2a03b31c09e9376270646354660bfd12c724282771878fcd9c3c82ffa63ecfc8a6b1c0ee3f16df4af2e08f8b59d6640a5173bf0888eccb2f222b722a34043b8e05c9cc9df07d0d4b80af84fce370142c966e3706f51830effbc19fc6f2e82139c1add5ad604a953e5b7daf0f471a6ecbec4c3ebf1d12684f237e963a25192a7a0d6cebf035a56ae904f10c35df611d76275579cea0c67a511a2dccfbaaece66b2fedd73b22578f4882f36325460971767818dc174d4e309e3d409ffd247f02f6e4812a32e00ba96c66288b88a88584e06b4e605145b93ec60e526a565506013c2fdfd12846ceb93048f82216de1c2efb84a74544665f1a3faf25dfd219adf12180fdb6bcbb948bda5ccd30c55d886716574b33454b1fea4943771a53d436d9f26958d992b7171eff7bb64328dc4f36734c9f32f3be9c67d24c105bf00a6ee4183e08dcf4bcaba1a20487b91ab7bae743d92f677e48d9d8c429d3950e0b30575e63bb992f5fb18b2ba64d3d8ecac15d51f5952e66a7bece41afffba802d49680608c293c58077fb68705827730215f3e03b93674635faeb145e64a5fcfddf80ee852ff24fbe0f69575392e73620a6af272f2dda0300b99fe16f212b66562035db4205981a58581d918fd0f8eafa465412c13ddd1ae0ab02b783fc3b99d919f766cb543180c0265ae910de1f28ff59ed6406dac7dc95862eb4e2eaa0f11a836b1831d046a45e51643a386e2c7b5b7c63b5712920b64e5db6fac7ff89f185bba9169b7d11bde06ecd0082b4fb67f009fc102d43ff12d9ca937950c07517c7190424da88a2abf91b5692f0408cb3f52bc0495605edfa42bc164d54e4f083fcb126c9b9b51b90c774dd14c6dca1c47485d8da48cd01697972270cae4b9c8d2da9df93a47bffa55934a4a8dabaab64a6658782de3af29a81c2f73cb15ae87836e2d555a49ddfcdfac2a7bd13b7519872174d14ee891d453ae0b958b8429ca4f5778386d9d4027207c28f1e884046872eadbf789e776ee31b619c1f6ec55993a934546e750ad8dce74bd867de501aed4c0f19daec7b99fd0ce6eb37216d5b325a59b6515d03722aba2891481b324cf387c6c4108421375c8e56cc49740db441335db9bc0743b2c63e7d904b8f14c295495b4093881c523b2866acd2ebd5c53ac2f118cb9a96e4c5058d18efdfb946edc1466d689e78a4bff47a4bef78d1b096f3389cd7e08d3c8252ed2c28157464a7a0137bc18117b7a3ed11badf0ad7a349c07e6471c54944ba1be46d23fcfa873e0da93081dcafc386a465628490dfc81a4a87e8780a4934611001f084b7f78c30229fdea1bb662cfbed173e87059de7e2d9e9a4625f9eea162ceea996f101b5a5e7518de7df54c0b99a6202f201fdcf0b702443210aa77b32ae6130e80d7c708e1611dc9ce59893897b0704596c911635b88414a46abdddfe2b3ac6acf66c43bbbe6d437c29d4af019e9e6b20a271a23842be0a533d16febf78c7bb567f1789c2d6ad893375b6e82789230fe9684112bcfaadcb27e61e93e7feab6cff68d3a107b8580c12b9e2d02fa3f7c8cb8ee8cb1ca530623236aeb38094726cec137e26b780c7dfdfa8e9f273267857472f8feacf45ab7bcfd1ce01b2f625ef7990a597df6a13799fbc021dcb58d015af6acb64fd0ae3626734b799471231e0e1db054bba36a18c843ec2eff428e1b6d2f71d496402b53693ca1aa71edc9007fcd9926db86cb2bf3133372bd4087550e71f7ef9a2cd06b8005555f7c56230d62b6f56028e414899a6910cca70158c18a1647f1634b882ed5c2cf9c6ff75baa406932af758ef4aaccba17e2920a6ffaee646e83d84f3b802da293e63d3ea4f89e89d6b4e3d6e32bb55ac76bb86dd391b73ac3f3b75f1271880ca5b200bfedfffdd901f2bd7fd4eee4e4c3275541b89dc7d3324ea8a81590a740ba6be4e8137f41ddfa3929e014729ae1fc8c87a8931135abc49ab1805c6994101148b68eda13acbfb8884288bdf9dd95578423cec794c4513ad83e561725e199f49cb0493a78d8cb3cf3c33da9372557a74e3370974a7039cffd5cc1f0274fb4ac6a3287f5f0170f0a64f6b63d6cd429a878e5010519082363cac91cfb51317338d4fb44295f6769a05ed960ce3a34d322369d4f7ddf11f05a7982bcbaedcd24ab20c201ee460850bc33346fd587888cbb44fd8c0089d4c18f8f19d9b9686b3f835827847293740bb779da2dc4c74fddf3308161ccc8f6484cbee959478fb1f2cebfcd17fb403200380e283c72e2ffc767fb06f97460ed71e9b08a372bc31d02a91701e6ba2300089b2485a64ae8ab7ddda3b27214236cf69bb4b6cf3d050aeab725aeff2f30e98993babb2e98983f13a3cef141ecb7b4766741ff5986f4078ce9062edf1505df5d9fecb73a054d02b853413f0ede1895aa66d0d1483c8e623f52974d507cddbd6067a83e6363b12f132bfde418437fbdafd24522e00bd1db35c400e7f8390bb0eb29af47e505ac5a06108479fffd4f1aa7019e0334f96cd482f07d91b7f5be8a53e8d4c23c17b71c6c23e3864b06253b55926d29e48f7e93cf89b41360b14a749f54636dace9f38271346b206ea55e2cdec765b764f42c530e3a535a04c1a61dc96d8e77af6e8cdbe1faad1d29c907511915a91731bbb3e236a22efe1a5130aaab7e032d7576a02f1fac35ef7df44c5afa9ff4e0f56229a6c6129f6f7fdff5d873ce919a53feb4edb2a0e01c8ade6842b3bbd0d3938f0d3e6d7f97557c83077a2497907239666fc8703a05c9f12217e4890d6d38d543dd38c80d9f50bd1376dc6728594ca0abd2aff76693566d6f757f749c736bc1293acd8b668e57a538a7e4c5fbfcd9c80e774998e335089104c9635b502c6b1720684b3070be497f19902505faa1bb69dcfbb300b5ceebf765b5167abe4dc631d9dc5d51555d5b073af772509843d3a13a7b3e620902b4f677108ceadbd203d1b8171d02f8ba9c0ada004f958d1c188317814d6dc586768c077717a51723ae86d09dd912cb849dbbfbbe228924f2d94bda0f82174d352324b4745d0ae57b6a90b5c149ca9e4378952036ca70a95c8ba0ed4256fac1fdd40515c771817da18018367f1b7c79d3c7a246f9d0cf4a270831f10d62b6de87b2c4930f8da46f55f6fb8b3e5907a898a23c03ce4a37f4839ec9eaa5a5ab5a5f6566aa041b318f9208c077633d0c6c9c4f7c2d760be9967fa2efc92449829b231fc91e6ac29dfa94331a01b2291586f17573076884380bb8d4d7bffd33f7bcd744ea535e2cc425eeff88c4eab9f9a820f9274e7d06c2518c69feabc4a3673b6ef1c9bf42122989a72fd1a257f14715e2227f8fbc7a5b930618619cd560183b0f7f0bdc9e8667e85189f6b04ecee38aa249daca2e9af55d4bda45f7081070c497957a66ea6c425e491a9095403157ebd7a8b3219f7cf9dcf22d43cc7c8596a04f03046f238748cffc8a4dcae8fdfbccd7433e6cbcd5ada75b4ebde1e17ebeca01b4e303ff34938b13251bd0e9fc9357b7a38f5ea7ac92af43065990a6f9b6f913c77c23ff8b4ce2273a1be8e06c81ade6895d17ced7027a350a900827af12f88b4ca0d5053e2cc0f0af7d20e8f413932772f356d40f25a27a1866cd50ab5ba3626cc5ad66ad0767398e7412d64e5dc0dcffba8fd61f3be68e0688246976bc94536a659c234d789b7d1189fe9c54e4c737ce16cd67ea544ca987bde17ebb7d4e6766e3ba2a8b6394f8f48e298e395fc25bf41fb641e219dbc3178ee12bb509e73c2d0a979985e99882988a65425ca4ca3655ae587a9a7ad33432216256a3f4562dcc2dbdd736f0aa4485224eb548c98e96d72b33f8d6ee5a5cc10f74568c8669b2662b2cef65f5e33004d6026b9a14ec37ee1be707be12817011ecc851554856a03fbf9590be9e34b2d06a7464cc3e6ce52ff9372f32efa5197683522588497f7a6060e41b89ec3a5f35397e2c6aa826a38126da5c8851aa8dedafe0da68ac928563546e08e98bfbd0d8c31b9600b4b3f9209cd43e5f7397434c8b8ee9bfd16ebc3cf72369e47c22fa781c2682453f6b24cee9a72887ba27d5e631b4128002107cb974175ab5c4dcd844285b6f5e0a8c37bf2b64cdc05b41890908fbb2aaf11abbe96493ada9128ee4ff20b9a3ae229b3e727fefd5f0fc1f35cc0e557b2afbbc0152f62ead3b92088a9d162180604c9dbd59e9e56752e2ea3bcc7f98be8cc2efc4c44b22b50e2a1f349cacea1b677c4041bdeaf367493eed961f20e56e850a4ac6a93c15d902c3f12b3f302dc5cdd7ccbc56ede6534f3af0a0dd225e79e6854b93797bd9fa4feffc26b5bf12d49912b45de96cf95af647edc68df267ae61bd5732ef4542b7cfb1dc4c75061cdb2e26ad1db2497f017630dae12c249faacdd1b8a5ab435c9fae7e54bf373fbce746dcd9d9068709b9a87b7e259b6ad8bbbc1ec8829123b01432d9cd17882b21f093f4d50d89bb1606df51e985e1a363f11834a1cd34ed7f1df126cf482998a28e31910b66b616c6039dfb2be7a345cb4f503dff828f3093521b48f0dd76da00b9ec5937e3d8f2569ac3012b383caca2110a5f9293542cd89b3eb9fc01a1e25955cce788cfad51dd3b8a78ee9b13733d500d32a904abf34e31a59a85d0e3853b73c14adfb89e8aea72bf0ab7c6056632c35fa9a05053e6120a93d7f8470e0153425a06836e7427ae7bec258d8ff652e303f15fb459e9627ac4dd3d8cf75e018a6cbcf13cc4cece781f296277a82e0fb3eac3adf9af776f4e1ce121f9f53ff5f03c54e278962acad81452b2da1076d3cc699d53caf6efc858691a7a14fea6f85e4a32d8e128bbacc09dbbe0bec15b8c1f863561dbd09c15d0a019944d7620e642cf2eb86411d4a5a07f5520570a604ae2178b41f5276806617121015bc7c06f65268d342a1046a88b107bb005fff7bbd659f397037c24cfa245624e86512ea716446abdd8e71122178bb944320f30dbd8594fbabe2e922c82f1d4f77c176d56ae36d4a4e729f49538305e6d45e7c3035e239a17e4dcb1b653f0da28eedb640e764f0540af8be5543d9cd2cf38ca01747f0dbd8b0b7449e5a7a1303df1a45ab7b1fd3fb1c0279633885f5b7ac00e8a66fc834b122a3fc5684652e9fe69883e3a04f6b2a1e02eea78c1a01185a9d47d252986d07c4b498e92d617ea411096ff0a255989e2db8b337e05ecc1486625916702929e4343d4f9b889fc58a150dfd7cfd94945f69101b286f0415abe0c6d26401ef4dd750364a9c95b2c9010d8ac874234b075f9b8669560617b86899159ceab5ffdbff69ea86f41fae1692c5753ba6909190dc500c441d4e0c0bfe3bc0925cfe703204c54941bebd0f9f1cf181708eab25a9404d12d6d9ed7f5d6847807152181b31d21501ace187aab6da58aa37a1d3f839de1ba48a40d069c8657ba1e449a9251ddc1415110545dc65762b7887d19bb67f34168713a8980bd9661b63f860f38de55599522ca588a166069ebed6db01aca5d206045cd4ac8edaf35dd4befe716131c9693531e55ff556a4ed1520249c1ecd3fc64efab2eea445a1d0cb5c0f038585eff4f167b7f85372b285435635653f5ca20285f685bdf9453fea2589bb238db2ace5ac10d9d0b0bfcd6c59f3262c6c0e7aadeaec5eb3546e989c8b204516ad6138018570a5575ae0fab947dff2011cecbb1ca8908324b8e18d6a0bb2388710a03cf36ed3628dbfb2dc0a5e76c23e5fe16a831cd117729e8c41cf4a1fe189dd871f0949f22f6bc6e472866cd6f3aa965d0d6cae7e17aaaa92c434825daa23303a157d018da07150dcf10bcd560443fbc2cf50175b2d1adab901e38e941228826dcf0383f81f44bd88c0db092544516e9641449927f6bc4fd9841bad7288129587d53b64bf46024836337d214a98e3f27ffc2a40bc9f837ffbdb108166d4303227ab0197ed9e31bfd44e9dca4de90fc2d8d390943725aa964775e4f818b1d51cf4840526e7b6d338c372cb1ede28ca044257389e746dd8e0e86af3d4e3e010e2db8138aa9b1e5f58677ab4ea648d5bb9eed1ea3ceb523ba97245d75ebccbb0715d67109ef8e17c06279adbbcda7778330a57b6f1e6b1f14867d59bcf8a9851a1640a246e77d735af95319eede4cc92d2ad92c738e1aeb7dce1c1dafb57e1b4b76e9c2022839092fb252e1ff47b6b2fe170ba0179dbac71a7e2e462280637a78c91446c27df42be4d7db44c61bd5cfc3ec10354f5486d6e877c2727000bc5689c88ce16bd98dbe814d4e6c5f6d1e3a0eb8b7e90fc4f0057cf0ad117a3b5e2ce43b0f5a5d4a797edd7582e066b2e286d601aabc16c17bbf1eae654c8c0521a92a5bcf5cf5caa18c1981b8c7930f0a6b026789524efbec6916150d2dde1bb9a0be8e82707817886de98e88b7ee042de4d01491c095d0c69692a98876222cd4d327ede6305ba63da50090f43716de4017f9e4c593d3c04e729cc0ec117cb9b51fbf1eea1c76c3dfbd3b2214356a8475914ef619cabe3e036f2fb57b2bf9c3b747a2738511406ccca99624ffdf9dd115a86233878efe562857ff7f5021d1a4aa36a712b482a06d5b6f9a62727a48b6342c6f432e89510eac61e70f2808e6cdfe1d9895290386942c25ba3d93e8d2b908528dc36abdf1678c060cbebb94fa03c5b837a91e5cabd639f2d151ae5ac197349e6c240974a478669dadbe2f4c9a8a886300aa8c18ffe224f03e455d7c2ca33a444be0915d037f1de55bd05175c816b6c269d4b7d4b3a1dbf3b0489a857d2a836d33e7e0cba41536a00ec379cac21477b028c2deda27a6f54b4ec6f1a906ebfeeb43c9ed33ddab65d64ab2d0379715d8647a486415c4c6f006902effcc66f2dd70b64092eec33110961e068f38c979c2c2596f98b4a1eba06829f61b668512d19dfd37c8b4d8b6d055c29584c8be9d22623ba9b1a9e383c9d1955ff1fdecff52073ab5bc4e39538bdc24fa602b8c42d91239b76a0acb32dab642c75df4e44d6bfebdd1ae6a83764951ede880a649a604417230346f8eec0da346f8e2d8327030d316fd88f86175fa7464042fa49c467456deb682831d093dd4411cb3fdfc971242e8a626fc7f41b41260baf06b70e1ea4472ef1b7df116e49c00f953bc6b6931ad3e100c46d64bd5855216bf37f5251b25f2ae8211278697b56830b88f39b3f58d3fc9929e42b8bd0b7040d01e393fa01fbce86d7fced1914ed16748c3449e4e7f1766867a4170225ac07546d0f6d8915485b2d44337dc8533d3dfba01f34992596272c42ec5dbc7b3e89966db44cf29de4a73a23aa928b76af7e10644819f07058eac1120a93bb530db74159d8c2217128272b167375746e5043d57ef360ea7709d2478761c0a5cbf86af104187962013609b8d42e98f7224bd4f3170961a2f89e930651d546950c82497b7891716e724461702f67d976d5bbe6144fc41e4a2cb3bd9c9cf901e6b9e3c6ea05b2ce86cc3340f45e3833e172495cb81aaaf7344563bb71686cdb6daf56f07ea70a9ee92003d93d955ab9de10d3baf414705bad7a34fedb455f5ee9c7411f466e74687547c6b7161b27e7bf1f4a5204569e83cd5882768c685e8063ea15009d70295f1503220cf0b57e7b7df80ec011aa52c1e4cc3ce1f1ed9f023e12b4284de024b4500832d142c837eff19ad28bd69eaf89b3edad6626d3b38e65f44d12d550dc3eac62c48c0bab5bce87e58beed9b87b479c718b32728d274d18b143aba0376d374c2edfd1056c9884a768f5cce4c6b799deca269a16dd5d668045ec16e80b0c61724b6ce8051f69a2b4ec9711269a2dc9c3973fbaa640c2de6091a9e8c18215b0f49316d0f0cece8422b0a778fc05a654f8c835a2aaace5a544682168903f7da1b9fb3c97dcc591de7ac9b103530b32811ec003c739a709e121d9a09b059a62301ff18c5aecfea714be1052e92794f03a7525a96102e745925c3f4af26ea125582c5ed983b1c4f0042ecc271622aa9246a936052a419cc28632515c0e8d9c549366f8b7f178ca6d470be9a635bab75a7797b557a09dedebbde6efb3b3d47caa3d89c84feffe91e7d6cdc9425c743f292adfeef658befccea90a3b1b98e93b2bef5fdc1ae821f9641d3a496bdac5058c24ce8871d87465540b470d90725cbe2f7be46f93a37bce0d309a2b8e7fec4c533d766a1403f870d00689ddb9dd508066607c289db21f5ca706a3fd759d529380bbf454ee8c0baa3fcf113c0b8f22ca51ce519d5f9bc6b43993170f7dfe9254be07ef2fa88c16b17ca67fb23b3cd51ae77db55b303f4adbd62e0e6aa406a5ccce60c2be6fccc1f1460f73b9eaf089d2f7360ef40b169d3c202571b5415778031e7ecc4527da7fac2c2649945b47caa2231a3543690c2eb82d1bab7aab6481e7797ae1abbcf1cb051ba6f4b51578b7d0bd3dc584f5d2d0323afe6665dac5cc1879e263bcb985ab0099c4567f11bbed79c7a7b7ffa7e2d446bac9205af6e3047db987e61536156581949b829866fef501fbffbfb090fbab455b5378a6bd7bed08d399a6de87824fd4a785ded9c2f00c5633cebe4250730bcf517414e7558ad7bd99adf99daff02652b5693d53e463df9e0f176fac9fe77f87bf67d2b972b6d64a886c7ed8b43f6ba2d3fd29deb2db320b2caa18bb8b183121178af70c1115dfec478754348e31661b5e1af2a5368550d80cd5c8f5cd002f659ba36b2e80e15fa7ca7db3b52e2661610ca385c49c970ee903b48a4ee194ed42afe66723c832d60ba0e244606cb1ccc45442df3ce747b054fdae5a9fa5a1aa2709ac5792c7e1b94238b83761515d04937f18c59fc55e815ad1b538ecc49728cd321e7c606a66d0d49a5483d825b6e5bb8dd5173fe8461a07afd8e6c66ac68cb88bd86c558207687380e0344b8629bee94e090288ce2541b95bb7084afc292c60722add2712d4d028e4b9cef47a7f464fc5beed8cdd872caf5f89342afd251bd3d12710f3c838247255ed84081c018e62840a2b310e84f0acaef58d0a3a497c4126f328176b9d8d8c277ddb7ad89a688503283392f7e88f05389df43187be4c5a2ee5daa107b12fc798ab5afb40e17934975c7773105987d84b9c983498c5460baaa5eb49d1e3d03c0a4a02e7b46990631fa1f82d5c5f42862e69e89c4fb89a925c7e80f990b2750c55c9f19c8f3576e50c48b4416625659720a5b4fe10bff07e8aab8a8162e423232fa6e26061f474d277ea3a2ca8964b2d95c8b792cee13cf477351cd766ce540a214a154a12e47c36cc15e83a1992553bbd35cbe2dcac822f350098c134af02289d94a0e7a97648ea245ecb6153761dbe3572e6d50ffa3abde0c5c3b42f6180714572a2be677b36d42a6e7246208d2ae9473bc416a0dad0ac33c60df8533a6d3e3e244304a3bb7004fcf7087b3db2fe15ab075c094dd4ed49f4e3db6f0d2803304a194a8b58f35d7fa76418fe3a2741e2dbd1af986f75ff5df8c0e40948e8f03a0c13a479ac37623b20c9d73a31bd7ab7d700528c8b34a93e2764b562aac565b8347fdbe6f53bde3e3aa6457a1480e0f5926708974d56ab91cc6cc8aced2371668e5e9dc12087a98010599022b731450e701fb9767f5c11af44643174e5e27179574994dbf0c840fe64b88fc8c23650fa425c9db0f1f1aa9426ae162bea0fd4011cbc54ed88d3879c8703ebbd3d0b0b9cd7266f58a6a7d87649cbd251afdea9de7a17655d40c33f55b508f9e32017b03a3bce720e320e81e2f1de8c9e72b44fb906d96301161c5b4ff673e9634e9efdf82ee326c553ca55c3bd1859d4b3d413c5482342ea091d4d3db9d3c690a81aa1ffae8a553d6409b72209309b0ce0fee94e5e1956843f4d4390ede30db549d2c60a9d86227d08f3227b22bcc5ccdb0ef67aa4cf24b5ef958e70ed8f1892b524d2ee2700ded2b71b6b8ecdeef045780caa9ebe425a627473866999ed25a654b448549203640ea898aaac6c6707fdcba0532243491d5297ab9de51da2e3f4fd1ccebca3ba56b5ea9e19dc25cacef7929b2e79ce86188d0fca85873ddf315e0d9594fe57b42b5bd462c0e5f092d8c6fa64fa0faef3a085560308b8f5f4fac9c204766e0966d6d54b77ca3b8e791269b4e6eb4e972c248a5b750ec47e4029d000d498ae372037b8ae62205a04e524195caa49b63a0ad65cb3f8ca7cc5e492ecd489cdd5ac9df1a3f530e3406bf8fa929ad496366030b54910f2c2b480f0d55441061660acb301bb26f73b26d48fff23a8a85eb1ccadb98717930a2dbeab3b212c80886d826a9232c55b09d77169992f91181c50bfe69eb4e640aa5fc8bf8069d79f28becf361294dfb3c0d1e2a42011ce1b8b3b9b177e30aef245cebd456a43540fa454eee5c84d155f0ea90c93565c778cda7982fb4855eb03a00e5657f934c9b43e1cb2325d30f0e53a9e778f60234e7140601901d20c809c753423a7d2a3160602a97dfc7dda02556e904e5ccc2fe0fdffe6fef4d4bad68f9eb1d45a117fb8a012308c9b216f0191ced41c2ffe21ed57632a8bc28c3ef39b3a760426d3efc692b5ccc84b00c9a3e36625a1fb84383e15b3c8f89a2cc924c0065049768a412d234ee73f7fe421ced402875d869d97539c30ce18fa1f3c88f3ee97275ad30cea06fdab53a264588579b94c0d7e85f89ead8861befd6e3e3ba0fce3ce286b91fd974a0e7a7c5b1a410b5674a4593978ed42941569f791d78e6beab57111a17923fd3826c34004401ae028c91c33cb7f0200c265474f7fbed03f0e3b2e1e7677fbd4a2686a365536a7b3aabc0c17514b3dfc65123ae542585a2a46ece2dd68de01923b3580efde75b00267b68c2ca0af6e4b9f0087768a8fe782072dc7b0ab24621e00704def4425ced3dfc6be012aa4dcb3104ab2a084a355a25da6b2f292a25c06614b20d530b0860f116a72e8220c8610f218b50dde7f6d1a149fe640a73905272634d5661f2554e450bb320d3eaa1580180fa7cde836670405fa0f9dd5aa700cfe2368998520d2ad8f0d4cf80609f7b7f7b505d36b98bd495a9f9ddd7be24d4cadca9a1d919c5b20237766b8897eb5b0814d46fc02b598508cb003cfa73e8731fa7fa08880ecb8cd3bf0d4cc28aa55ab37954c4db6f7455e4f7e64c39eb3f1b1dcc47c9beb612eab8df8ffb5d0a11d723bca4d5852d313b2c3fa0baa612fd4c6593062bd8862df0c8ea2300ac6bb95a9b4584b1dd821f4ba151b52dd0ea57cd3c80a8e83181c76e49f8401fcc8ee74abcfd528fe67d134cc00965b824ba7f94945a08a81b2e75a276dce79aa9d088cd3ed194b8ea5a74daa89683a0324e6eb360ada640cd2b1c4d29c0a6eeee39a1a76c96c72db0c3a4e187c91ac5a418bab0e14b6176b8ec7f92cdb3004d1ca7dff1c9b3cb4eadb53d10c2889fbc18a1f193a313884d77f3351843a0c1f3e8f1d8389aaffd72e33dd199fb59869bdaa74c4d389d516badee65da4c639042e5d15177bfa3f249a2e16d3411c3ada7de989b4f6f503af3b6ba7de0eb6e8feada9902b5e8e6ae15f78b863586f6465f5e053b70c9ea9f62a67c87c44f8edb8162297837875e48da0225e2c54b6002ac27aced02e868f6a59ab954cb0614e9d14d77054827047c2c7d589ec3e2a0f34272b7a1a2e66efd3e085998b9b6cb846a823a1e0306049a67bcb3c3a5cc1e76c199f6106bd09aa40f40ad3b5a8dd441a3ed5c774056b050b7d96b181c271c8850103fd68a91e4707a1be2946a31f195b14069c52aa6a541a7082aa223e1b1ee036c65dd456777e494220ff5ddbd75ac776158b3ca3a1bc169edfe1a32d258319288eb7cbf6766737462be6c7e630d014672c0b2ef346a8e96ac3795ca287583454112c4e12ba564b9e9cc240a480a394d26a1fe209c5a2fafc1d06b61dae4236c8fa823228869bce7b9604c7a5f118d47bc370a3b884d29f59a3ce1bbb499194dd960332835eef6746e41b2df68f642dc53d57f85163b7c9c42d5ce7aabc6db6b95954b8b5ba0cb7c8562512f7591072796431ea150bb00f02b8a0ea0f1cd4cf7197854e6bea66cc3defd9e7e9d7aff3a72e1da8ad1b92a7a7aa1a0c1604a7596738e913f83feecfe8709c005d1188372f020fd2028163acd6f18ddd77a83f520675d6274e9694852daf2b6890deba8be689d04e732cc64dcbbaf5095a3ccaf9a5e0b00ff0471a3314e8bd4769d1edcce0897a23f4a9e6252cca86c8863ab43bfd6da4398c1e7eb101cbd7cae6c97236669ecc489eb7d4241b4bebc03178b50773f5b75d117ce8174e5909160e8ace6cd5ae6564721c14e7f964ffe0b687d4d4ed8705577de9898090ba2e11d8ab0ef7eac2ce3e428687cbbb5a31b071a4a64b0f6e287b900280c988dec4be80c9d24c594aad85af629babc40196b096d869510bf853b2266e29e1c20dfb371c9177be7df6e945ade3bee67bef3b5b33dc8067806b6bf137e8f8040ab7e5181e73737d9f47b432a50802a58b7d29d3000ed0538ca90ccecdb2bacd258e0fedc82d5f9ec4f6819cd94e26a9206dac822483a5208dd13f2c8cf8b6206eaf16837dec28dff56fe64956bb027ab50b667af2e0b3f12aca39cb1abc66dff928a3690d595de1025f9c5166b47d09c496c5742b2b7ef494a50987368a424144fb0d7cc22c08191eb3af3978c8215453a1278b766842e900ed8ab7fe2cc1a70f313364c465d37e7f59c59aa974ec3eb53040fb9ae89925107229015794a43bdaf2e6ba78260e0dca9bc42e37c38769916ad48657188f14fb2cd74d082f5977954d808dd21b0a2c7459a8323dd3effa360c3a62f93c8ba1d669355e520f0fcc3cc77fe35164653bf89998f043368e8225ac46dbf824d96b270f97778837e3a08f4af946712c549623797421007ce8b25b8863bbdb719bba07e24ed46448d67c79faee29df7527da73e6e47e9f299b0b89d115e2e669ff6a58f3ca5766547d2e4513f7b72db2887f59a6a54e0e6ec619c0909dbbfd642958add3895360112e871e9cfb1b2467132e055cd282dc56147cf7122e4e0b64dff6671f08f2336743b3038127fb1ece15a4ff213bd88e47087df03b34fca2e6d372d6a8f1482ca49380793718482c43a2f0870b1003e1fee4c12d69b67bdc57d52db8bace5e15d997b0c9ddba6a62a73ff4e391896840b0d1a2f0e074bb107c927bd36d02508df285540cf11900a18a30d726d3ee7f65d5164c0e9664dcf0eef22d8475d8fcbbd2b55da1f9f55452ded7b95eb1a64ff97cd940238d02bab0777b9277f2c34548cd28cc309aa3bff6a5b86531c32f3c06efcb2e19d976406292d9ca5b3186ff62163334e2ba94dbe04d6e00ebbfa18a8371273e321086e0882608070ceeaadb70f28f25a3e5f6783d7a62a2a327aed519b2e7bdc51af6bf90eef5b232e10880b91ebdc82a8a772e9fa115cce5e5990635faf3b740941309ff57cd9aa829e305881b9adc12b483b43030da096dfe8231b460bb9233bcd7674d92aa48e5289ba09eacf37ad0f835d50ac66ef2a813919099759a0a4142795f61cffdf32cce5ce26968bb4d75206b6a94706c7dd78a4b7e786866b3b5ad05a8a92bcd809824b3954c3c5d7e346ce8ae8278f132725f82a48695fb0326847f9dbf25c187c32a6c5699959f347a53aee7bd9184f941816744b04cebeda7c66ed26bcb6df19bc0f4343883e22eeb9b1b6eb8b7d38bdc0ab90aca20255f80fb9a97308813c7fd3edde79478fab04560c615f3bbcde439b18d73beab3f92888ed11f121cb5c6d0402e6387722385ed33a2f9f274021d88767a05eddf032ccf02bf01490e0d1b6b9cba9e9fec63c33819fb579fe68840a56ccc50028f824af3cc1b90fed54ac9e1a205a85a0964965b8cf5f8cf1f1b23b550d71d4d59fb5db0815141e10245796eabad7b6bba6c96cdcc4e54be12a2f3f097b053e3147099e459cd99e20b9deb3602f92d2cb3d6e32e59adea75019d4fd2384a2b5ae556c99b0b9b74dbec8e344712463884f61e437822ea7f50929bb7d537927abb0cd853061df94e6aeaa5c3115933f7e0f30947d971f453bd9e5fb5a28540e37f645950dad84a58b0a6caccb239d4a039128eeed77e638439a756a7cee200be5ac93c5a9583fdac15a6be4432f02340db2ead2d9a132514a2d9a3b99880dc05d8dac03b569038be0f5d4c69f4879f6ea8567b198d0f281ea500ba1b2cf7174d609adae1b1b888c48697d4e811e3cbc321eb8912eda7e7b406af1641d1e869a5db376039eb23cb9c7bbd2565f3409d05ecb71d15dcfb383609ca95d89115df9b34518395bf4c01bc23e1ccaf5c0429c944e60fc6135e8a51232fec8c69ac9c449bedc412564c0c14a5c4c271326ef33ef7992b2f8e7d8f92159539ee185873dc50582fa52bf8fcaf0cc233c43c7b218c0cecb5c40cf880e2fa6a4f79b7c84cb1395ba06231389bf9e3105f5aa78c71321e768d93c662f59030c8658cafb7364dd4adedb81a1c2d0b26a6c67caf799b72999368382c2740b600e42debe00e6a2b0c86aa10a5232482d32b4f7091c5f973b9a0f02201bb55534afa9d13cc018a9f5900f02406acae706b438b25f2aa2e9fb982050286c2e999d10fc5b9e08321eaf7252b90e09e30437da6dd9324c859341f1a97a0af5d31459a02e71f5b7a9cc75b9affdee88f0086acd9ca29247e7620d1da609535e606a9d2c1adf1fdc6e05c4f573a56ab39a261d214b049f0a8b5ac692d9ae6bab296c6465ef66f4d64db905c0e2604317ee5e29aea1d519c945d80a369232190f7f6a4614700952919859b416398e2234744a77e7b08a3d600018735b1df035b92f0730e09ae4f1347f41fd4b60d9b632b29e6720ddc7e9722beb981eaa73d9396ea5f7373e211c0008d0f8c79dc02cdaf643b8051b0391fb5017f2ccc77b63061a4ce2a16f1a3a4e70c81af09fa28e88ed80f496f269a183cdb05c5060ba8235d0b412845127070ca2a47e3b42ad90009909a77675cdf86b58ec62d0e608e869a2ad4b6ba8179eaf3ee4729c6f997e5eee59bafd44c391978038e3e68a57b58cc62149f66b18da7f37d2564d31af3428ecb1b536ff3f73ef2e987f35b9997fdfa2acf43e7cfec3af82e2a5db86ddc8535bbfd64a642dfc5fc034da7d627fc8af14c7f76fb78c167a071f5c325664887cabfaf78ea83419511fbe178ada852d80625c217b842b0047626c08f47d3c5600b4015c77e1a6eb399e8c9985745813b78e8a7e42b1bd0af1e1ddf65e625e753f4097cf565edae034bcfebaa967821105497f16575c4172d14085244e54006962e269179130c58361a2b798b58ecae5ff19a783c8fa9d1659c9f6f9488b04506b2a867c24daa0a1df688b011951e9921c63a310f9f4894c749365cd61aa39d330d6fc520daec019328a199e4e5e00eeab59a2e33075bde7836c283df903fbdd6345ecf246b007572fe1a1c7581fc846859a959c36c5a3961922af6c51e6b670caf01a257da2ce702d7a380e21aafc0cf073fa3097d9ec6da30ffabfb338daab3c2c16ddff0b0ebd78338b0e3eebb788677d71838176215ac4aea6a939a5b3dacbee0b411a031824381e03bfe33601c8fad1b18412fb40b1a02e90264d5a3637a21223f44856df5744d847f36953749d7dfa52c87f45938331ee6f286bca9d4717efc8757ba3a124b0d58f40f25d9b4d382393b035099e8e31b51b824d98b65f490470a9ee4fe19571841b9b43db77c995bed10614a6c2281635bd1ae1c5977dab89f69433124c3d339c5ce34071427a3349ae56e4294b1fad9e67a300e1f3defacaad4673467b9ac25686f0863980106381ce2a448c73db394a56aca63c03829751f4f8426ddcb91acb7e9e45f4da3b55ea68033e9b26c4dadbe6f17c483657babba9de4322d5179d9931dd5fe1250575a5980979260c95df6f2e58bea29ce466cf0a01795aeafc2bd59f82eb0ce587f2598fda9517f9a3c41e4b33b5372f92dbf22803ac0ca6aa61e58881dfd39d8158ada21f368079cb91c3648ae0faf69f3aff685ac592a0f2cce69a6aec4dda6d9794e1cbd4f9862f282d08f02299c039b1e32e1ad9768106d7f9a99a02beecd8c90e5034e4e0f868c8664ce92abbd96aba13d14f92510e8d9a7dc134d6764948e3d0d1dde4e8f04ef1af7e77c64a09ca0f4db6bc32f115a73c1c9aeee1f3b50047f0237878b90c22a62ca7c4a0e0a4e14b4815feb91419ccfd569799752c95eaa6711d99c17b0b2d7f4e37fa86fd7c1168176c9788607571b0c86b5005f97a2ebde0587aff4eed676ceaaf3a697a9aee80095cc8a29fa5a180c202a2ff31b3374952b9b48baf9211a66498335eb52458c6437773e814a9bbbe836c0ddb7198b2653313d49e0194ffbc41f8fb6faafcfef4dad00158c222ab06e6b52be92b3ecd9b2e1b501eae315db97ed0afbab3af097f1b9459cc63ef5d04935b6b99f64ae8ccc54795758bb56feb221c0c798dfacf9cb828d1c9600dd891167a922e23140885c4a51c7f59026e5b482b4824a3cbd8d3e99b74ee42e3ddff39936afa15e94987fbc15313f0e2c306355629dd0aa02360970d6f7c07c9dd2f030f43548f56c2b7edb0291e3b23bbf244e677a142f99449c8dfe1c3a5f4f0a99c0148f46d5b53785a587a5e531bb4f04072f6c1e1fb21444b88e82c5966e1ef1845cb3cbdfc5f2c5abcd51cdbf81a6ad4ab0417bab5aa6e1e0c4c9383e0d0f8975ec38d5ddfafd64a056f22f9f7ee7d1f214695c88ac1d2668d60bfd18ef8ecb71d7b3cfcb0d50159e44c7f1d10e73dd8b561f45810b25f941cbd30022829077294b656a8b753b4ebb40fa04fa0152d9b545299059af83f91cbf8044273b65403e5fea653eb9e0712170595610c68b9848cb0d930cbc88a0694b7b1483b0aa43e4885437d42151832b1f2176e73d4655bad335c183c5742c9772f868c6ee5bd94178f10a5563e1c9754b22282ad126b700d755254007dd4036353abc473c7e8f5324d00513a02d2f8172e585dddac13df6826a50334e68dcf957818d7364ec8b5c6fc6d212d7b0227ad75cafd99d3737b4fd59e40926ccd06e05c74c7e27a39bea50d1dbd42b11c5a30ec0090bf0cdf81c796e554d3be8f5f5868e022494eb9f3835b7a23f59a5461f11e029ddd54d04cab6ec0298ac78d7beb0e2d8123faa5568f35711bed33d0908abfe909fbd2ab5db3ea29b510a39ce003691b5b40a665538e01aad596347b00a6f5d021dc135745da349872da6fd2533f71c085199fd8f06d0cebaf7cdbf3867b29505facde1841ed90fb9849954dadccb46a7867732b027b8d6e4acef6afa46ba2645d43728aeabc03322919136902f55ef77916e49950f1022b806a2364093e53f32d179764f0a39b0e19dfa46de5888d43871cae6fc35535497306d02c6fc0ebcce508a1b33ef95e7bf0a54a822bec139a17f6ba5558c2fdac45fbfb15269331752f2844dba2dadce49ea201514dc3f792e2ab4da9808e3ea95234fc51de79a1d541fe85929092fbe44a64537d4e1969f1c66bc263a5a0c27eb28ffec3a12e3fe50f9d5132406b978e594ca5095aae789fc7047728a9f44b7a134054dd408afe226c9a7099773198bafd0d04901e044a6dab460dc71e3c820990b2a133a4f8f5c37c2105eb3d3e6cea18914a9518748b3b084d3791d13e5d40e20df65a6c7f7e64543f34ef19d9406b9a5cd48744d58184efaa8ef3a01da113cc5356df71b86ab2159a0dab5920c73f8abdaaccad9e24e0f1e3ca543728d849baaef09033879b362a2e975dd0af1d41139b7321ee3c6a5180b9671fe747203167a191147b13b74d064c2644f5beb6a88bb3856f9e7ad66f0c431e60e47cddf4f99707244fd6b3eb0ed127550cd274f15c650c89da639a267699b0e5c6fa269b7e8358303d49a5a8159ae68aee5354393138dbf2dce48264a3459dc52d5024aa1c3c1669d974872b0ec5be466cea05f12060abb45f370d973a5d9d8a251a841b65ff081d009fb08b8237db7462701e8fec33bf6675fecd74d6485aef61a095c476cc4438e8fd24be4fdab29fd9e2ebd314504c32ca3d8a00b9185f20bec3aab8b2801cdb179583fdf7bf3cac0a945e3607778a65bc0df28e112086ffb1a84d809fa7d38edf38a920888c7be8ae4a19a0c1f0c35ae392920695811769624142cc5bdc8b7c5172680905ae790c9054994ffc4c770954513056028a02e866062ad2c1037760d287422c526c900d19287fc238b4d7e0f17c5ac161e893c24619b19efd660c53292f1fec16ece44a080e572cd22e1ba6a5a656d3f23ba378de0db70404e52b340147d8f03f10fa143168b0b657a289a5973a8f431df1671a1df07f5aa897f36df3fa3fc10ca4747f15fe428a3250ae51016e249f391ffc6bf5c10c98015056a8a9efa9c0cc47689dfba980d0d113cc0a4f99a65a54a446a67b000040335f14913a4c34e5031522a45785e9b674e710fed43c00ecb0bf9591ccb19a8a8a6356b0dd049633bd2aec082e7718cd85ffccd9fc178dec6639c6a63f96f97c08fdd3b790a614b9e2a48cccb00c760e6e3df97861619151600031f55f6f0568b929603ee7c6a19aebac0f943dceb2e7af7f375287ba5196cd9c97d25d3a0ca3e6ac373cfe3dcd5afbdcd99d355e53ff8aeea268651a75f610bce8106394e73d1c3e00e63b0c9bd7c9938246a6c5abc19cb351b9090e0d49a6b7499c25b21c612fdd487f979a73b81e4b17a5b06a5d0f38aca0bba3259f8fd11fcf4f01e29e8cfb22041185b2a560eb16006b14754f0b63bba96b34f07c4e2b3b153b081991b2286c2438c3541b41a8b6cc17fb643feb944722fa93795efc4f9575809cb02c05bf950b6e282e091596302c49edb5612a4ba4c8bcecae935f36467d539a5ca4b29038b7fb7546501bb8f63940a5a91c686f08b9a88ee1f6546429a13a5a923fc6bf373dcbdc8f58c3c79f5d4568d0309a93547c07ff8d3ab76bad38fd3c1198d2704cd7f9a40ee29ec829e6413eabd4f9922421bb03e57a262e91e0397590bb32c3249d779bdeb05d0df7f0bf94c1e0967856e8a81ef90dda90ce80cfa890556553604cebdfafd69548f0fb8447a6eb7c8d455e040f7e29b4a649d3f75b00d73772760ce6cd5d047d31836037fb769f0a7c17a1cf785fc368e415c2e7262a7668c20000d6e1f2285bf3e2e681bbe7200e50fbfdee7a9145b103ee12ecadca772991918bb0f6b222648439f3131d015b069b1bd74b83c2eb0915268edc4df6f8889015d29e98afddf7f82b7466c9caa3729208f6de1b8276c21d8e99ee3971d80182e14cf810c651579852ec76852439eddf4fd4b8959c2110beea1fdfc15d36d145c366a4c4f8d68351306eb766e11043e59ce22d280e2ec760e30fdc17bb19a02f9f64dbd534695e524df339a09612b19997a5ed47901725ef6b169057197f6d882a8e847f1c6609dcb98acd0b683466ead63e9c9263396c10c067a11a8201d076d4bbc81f0b7db488b349886d4b18ad4a8d212043939582510406dff825f4436df3cbf69073793be7571db7de80d82c40681818556f9ca6e6a0305d5d0535273ded0b0a22619d9d418396244296968bfb5f1e56cc23de1da2a6de831a8d92822405f2ba297dac10c8106d25cfffe4aa57bd598573676852a719d8f294d822fc812879e2a6ecc4a4a1f49b8e68792d880412c4fec2eef709390a9bf6fbc01557a41b5eced3284b1e11097d0a4ab6bc71dc3d819565443fd6cabb05eab7cf17f82858f2274c47f53528c8a23fe2c4866c91e5affc8d6d2da08c81901364344e30aba764168d9dd3b94281c42e052e33bce49e0337669eb034c22e4f68f546dd43a7c9f95bbd904ef07acee12198d00ffeb6f08b20faa8cd30b91aabacb956442e79124269d10c803b4a97cd415ca8e06f15fa4f385c211b023009be640f052d3a4274880799ee0ced6b1e5322e416efc2b3d43aa68c4c3586ea41fa7b83db2b7781d04314d643c122ed021aaec20344a3376186802b78c331882e6c58f4f08a18c2fd4dae0fc152072c237bffc3a2988248403e8e5df11b3ec761a1d701263a1f18d87bc41ad88d243def9aaa223cddf450299c764980e1b59650d6004e62d061e695db97d590ef937fceef5c74704e3326918c710c8d516ea23baf3e5a6ceb930131b42088f1bebf43c29bb800aacdf5042f0fef49972caa3e9855894c4822059329f89d4f4710dc71d46bfa45b47b1c4661ffa96efce0c44e11a893590af6b1ecd31a8fe0c185cfdac037c5ef8855b5f7f38c266cb308b509ad2979cde56f32ff6eaac75c1bb62aa846e989e1152efffe4af26bbc3d00e98506a4ea9eb0b5efae5cb7ccbcf44acc520080f92dbd873ea3c8bb54170b1803fcb02e11a2555c21a06208100665e92577b6f9036096293a414fdf7eea8238f351668b2896a17b64e525905904764e78c35495f391c438e0a4f2cadd5dcada12b6e81c7f3f998ebc5889a0f33201608756c074101ad152ce8d7eecc852b66e0ccc3ce67befd963e1a47487c8aea7632b7ede3cd5d3bdbec971ed277229e99a3b3adf9ed628eef41cd04243010c57e57a1f46a77c6e58553869898873487fe21aa87d32052b1fe6653d6d7c8ebeab2e7a4ea23bcadd8c47edf836c9e1e97f3710e7d8c327b33d848dce23f647f4a2c36877459c191e962110ad89cc9164916ae73f167280034c14a998a9714849dbcd4e810787185557860db2cb80c8e7e3f4f5397a864e757f3335524efcb5a25cc0154ebc47b2c68aca7701af545911cf1e8c5decb74340a65cab19c0a914e13d27c27a0af630d853a4da5e71f5252201a328cc07ab26da1de5cd1860f7d05865bef640f54835397d7d2280511b8568cc7c80c58ed54108ac40e6864cdcd04792c388c7d161abba49f8b5c94d370bf3a400982361c50f53b25d0753d406d4c76bf00db399d22ffeabbfe9b08f97f1297d359a4fc60437f38c30e73fe622f8f51169e9ec8b95fd9969f56b934b43784c7114fb8215afe821a161a06ae1154569bea7dd460f8232ae8537f5a0b3fa1c9e343d766873917360e0cc59732f8e00c5d0f41ce43a8717315cf50095ab2cb79dcb53b6d5b8f684a2feaba1a1315cf21b471452b4ddd45af3b2e26c9d94c57c0ee0ca605bf6e3f5438adead927a4e79c50ed27a8fe20cec29c20a1f0ebc5c1477511f4b5ba3d95185910aabb1c7d72053686c975b2bb9d06a736f072b635a643aa8fa67cb31d94bf9501656039233cfd173b98ef2af69a721f168168ade41ab7724d9a7f3e4230a0dcf6714ce92773e17bb33ebfbea2c2dd1e4dfd5b5f5c46fb7546be6030479472ffb8b9c748c627895b8ce2375c1842abf546c03423de688ef8c9ab2669b50e172ec2a9207a672a68a3c7938bc5bc20675805b4bd1dd459d336280982dfde18534c1ff842ea5948fdacd4e98de450fa8a6f284f91ad70733db07550d3581c1a8e5d19c938e4d027e15c2478230c957744f32869b491fd5887b7e33008045c2efa97663730fc26eb6bca929d08e3391e12009503a893fa731038cb930d97d6892ba896790e12d1297e3e08200a311b30f1c9841bd9351dcc5ae1caf6d5c71ac36ed4c6a914c3839faab7dcbc7627feecdb417e4d8836a097e85385dc1fd90dfb089d629bd541d77caaca94155122941fc6f0538195ed21f2d6ac3feea8aafd875944e752d3c9db9193142f9e8016b66031fbf2c6a72a0fb67969dd0c1cf7b4a399c2832a0f58bb89228fe78ebc726e67dcc63086d9e7c1143d775835c37bd59114c17a2d50c5c69ded5fda50d93fd33e4e4db538cbea9d39cb751fded759e3cfc003ebb5e627d83e0e92a1cda82e29dc69beafde223f9475e6fec33ecffb65800193265d16cd79b5e4fbfa400b2d58aa5e6708c481bb000e08e1029abf988cecfb45d7dfef7620e32053bca3f397cab557ff12913ce4d2c8bf27ea844dbe6d5bb28f1f9b4f8340045f532b90b29a9b77a9dcde1590ff2a16565e9e776b26cf60c35441a8650d7caa461f32842cc72e7a516fbfa1aa1ce400cd0beef9bb2186928c6ebb7921ddbab6f7497ae6c2f217fa290666e4c52dab87dc206b07a1c2d5baa001a4ede66a96fe1e59059b429ca8b13a54bd76284e15c9f630a3d742e1e5111fc4323e6131841d3c0f0fee4c1b50ec5952208e7303192b7cc2f8661fd7070291b0ef39c3c5cd11912698a292e3fd408ed7416ec60ecb6bbbf614bc23fd1abb29279b8625116f22ec2b4bea0a5a54bcf07219795bb4f0dbd0a9d6809e3f3ba9550846bcf518caf9cb9ca816dc7d66434a8266eeaf1f4dbefec00a6e0758ed0a477421821942e10f8291b334e29ab4929e98d61ba6507b9576a231335159b51bbb916c5a8006ab8a23fa7c65c7d913aec6c8811036babf2a26c61b56448452cc7172586db5591cdb983cbaee5a37e47b926cbb45dff13ad8441254b26fcb433231b2db61e861e7d07a6f5a1bd92327e7ade0742315676175762de94a847a56a48f9dcfa49b3cef4da6fcc8c2b10aa5cf1f34fdf85034727b602ab107c36b92c2cc9a30ab4dc6be94616dea73f5399ece85d513c35c4a9869dd6348cc747d6b4f1355f9bf068d519edb3bc8471fa59a4261362457361fdfb53f862b4c4580fd879c02576724564a0e5e6a4df00ae92de7b12226ff79bba5808fd7e611a55c2eabaf914f9d9bfe74045451e49648fd4740d6ebd92fa33cbedb8a7ae903aa006b52e3313ec34c8277becfb0ec9221870262a1bef662569f1ca1962fccab10941634bc6b94fd7462f67061ec7756e9674319e7e410a57fb6d22b290aea94fa4260de1881ef61bbd0776c554d4596822e7cc21219d1c4f5eca7912e78713e3074f6bf9c607c8e7bb73b9be5d2929845bb48eecdd7509f66bf99b1e034942b18f28f046f3a40e4b50d4055b1fdf28824a55df2308a93ddb835adf52092c88ec98cb0f7fc84142a2e8c161819f37b4984143a9180bca8695c96c178f76318832551efd821c8abfa230da43913bfe9215a149ab3149e17fa0702ab79fe374240c222751302f841549ffacb9d942fe138573a489be181de5c2498e01176375539cb5ce683716810ad773c9839203b88435b9c7868c562a628be8b0f284e1dd2bf2155a9ee9c57beaa5368c9355fd64c4f3d022997a5b798b3e9abe6aea58bd07609ae944daaee693652ff4703250a2bf82f0473f84d9538bcbdbd5463eba11cfee6219b898550bf0c3112a203955ae9a22c675ccfc47257e9f1c6631dbc32c4e2aade6c455803bbb5e6a4551b1f5aa5ca2075ab72f5183c0984f5ccef1acba67b735f19e147869d203062a1bdb695d8cdebbf5a0fdef0a55eb54c738f2c828f3de151b1408d3b4228980734cae9decee3b2ae86113fdfc9f617fff87c74803473b3652cf60413168da392a9ac05ae8c3046885d990c7c9ccd021e7bd198b131fe76bb2b13217b1adee0dc7a64d00bb36e47dd502148de26eb97579b63aef7c81feab093ece2d527667b9518657d37079bfeba745855d19502aee767ce026cd564aed9d5660de03ba7d5b9f6141ae63c5ccda0e1e7155a121797295039a85e956f5aa52864e86a53e42ccac850dad3d7471bf302a6855d610afed398a2b4e31847478936e29b5f28ac764c938891a30eb9134742eb913a057104511058e356dc550dd3bee16900ac1f217a63eb8fa2f9bf5a9596af9b5e8d640bef2bb67dd5b67f5ad0513fb5ddbafd1baa5b9eaf3e1bf33e90faa7064079d2f25becd4cdab20ebaf87122e613de0c72cb43efd484fcd59455597a4d43c391fa469accf7751eb5161d52771942327fcdc12cb2e79104800a2b05ec1e458a162af7b38486d61f8d306be588e02b2efae4a471bbeec05cc670c81713a0f189a1cf2a9878e9c82dde34d19c1173d859bf8a44c565e813051eb404947176deffc08793c40aa4b613374422a5a0fe9fa3b4646b4f3b77bcaf2f77d44ebb75be88dad25debc3d001d1277c304f79c59d737d13bba39f131a609522f11b27744dfcc7159fad364ad39660bc9df7175d94234aa789fbabb550c480fc785728fb675400987efc2ad6b834c0128b2f3ce5275d18783f53968258a793ae8aa7e6f9be434a20cd18ffdb33f767701b26b47bce46481d14483c8f23a7c2657ef96a49febfa86b5e0d7f2c53c8994020aede6c4035e8c167166295faf4bae2269c47c2399f3a072dd2705136278bea60e66dd3395ef7d87032e6f798eb8b9581518bc4ff82cb93215bd7356f9b2d39bb9f3cf22ef827d125d854f3525db1d5734ef39443bd8eea1c92a79b409cdf48f36ebe84ebd79dba04f94bf9fd4b4df2ca1f6fbcc6e967287e72b84ac1a19f1f470749ece2629cdb4848519e3a28909301bfd2c88682bc03d285f244043473482519fff9c1fc0675cf13169e1d16a3d09379bd7fdc464af3c71e0d5a48d14d79b29117ab19c3717d3047d098c9d1692508dbe8d202a2a53d337ea1aafc9890336bd21518f9d66bf82d7af09c3382fba5ed1ef69f45512cb87c9cf57a85064a2ddb88a2a1593f28c5cd489b342bcbd47dd1fe6e6d936a3298aa4ec5bb0885d95e7d2be22aec02d10aeb98bfdad12681c371544df70031cdbdd6293a5478b2c91674ec56555b7c4018b927b92463f83b9cc6155517bcf23c461a80db063a7a2943229ec7267f07975dec3edd5836598d6adbbcbcae391b8a88486472861102f55e8383f9f729b1968d5f2f0e2a50e3b788bc0c0ba0c136c9c68b8aac3fb0dd7ae231709cbfdaf8cf4e1b1df4ad7842373ffb8aed063d7a395f79504c56508e15582f368dd5e00c918a43fd23bb6a01321aa12a640233ae410baca7f0b294a88fa6dc7998b0af5afeed979d5d0368929f4c6123767ac47b20ee41bd0083e472da5e16cd9a91ff1c42df4e7afe3a5768c155993f9d64a937d624604e0646a7b8170c1af28560cc1172ce17c98cfd4d83b00f5d157bad9c91470bdc614c562d084a75647488f7af06e41f1933d0ef0945a3a381943d71f68dace49175fd91e39816ae96d877ffab2d13ff563babbc839d36208103b1f1970be5503f89273aa1483b02533c918729587604ad2b27275a939f5808973f35fe18784e467caa3a58c5275c6e4e3832c1116a3bbdbd39c27b42ff834f66f9be3af5172eda2574d21db9d8722e175b6d4153d5b45ccbf797a1a64d0a44489472dcc09b99d8d9e28436e591e0f7def427c78ddaf61ebe8b7f0403f11a2cb1448f432dbc3d1b03eee7d0fffb9aeef66caca61b650ab806e0c942641b52ca92b3664cbe2b08d7291a4acd01c57d9a9d218b0506002f6d78ea2550334b969f69802b5b27a4205cbdd7fdbe1fa1f7748a15f971a9227e453a3af130c4dd8d1","isRememberEnabled":true,"rememberDurationInDays":30,"staticryptSaltUniqueVariableName":"ef5aeea5389fcb38dcf9b27da875ba41"};
+
+            // A remembered password swaps the page in straight away. A typed one
+            // holds the page until the way in has played.
+            let holdPage = false, pendingPage = null;
+            const templateConfig = {
+                rememberExpirationKey: "staticrypt_expiration",
+                rememberPassphraseKey: "staticrypt_passphrase",
+                replaceHtmlCallback(html) {
+                    if (holdPage) { pendingPage = html; return; }
+                    document.write(carryBar(html));
+                    document.close();
+                },
+                clearLocalStorageCallback: null,
+            };
+
+            const staticrypt = staticryptInitiator.init(staticryptConfig, templateConfig);
+
+            // Moving between pages, the bar must never blink: the unlocked page is
+            // written in with a copy of the bar shown here, which stays until the
+            // page's own bar is up (lo-fi builds it in shared.js and takes the copy
+            // down; hi-fi has it in its markup, so the copy goes once it loads).
+            // (the copy carries its look inline, every property as shown here: the
+            // page it goes into paints before its own stylesheets arrive)
+            function frozen(el) {
+                const copy = el.cloneNode(false), cs = getComputedStyle(el);
+                if (copy.nodeType === 1) {
+                    let css = "";
+                    for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!k.startsWith("--") && !k.startsWith("view-transition")) css += `${k}:${cs.getPropertyValue(k)};`; }
+                    copy.setAttribute("style", css);
+                }
+                for (const c of el.childNodes) copy.appendChild(c.nodeType === 1 ? frozen(c) : c.cloneNode(true));
+                return copy;
+            }
+            function carryBar(html) {
+                // Written in like this, the page would paint before its stylesheets
+                // and fonts arrive (no background, no bar, fallback type). So it
+                // starts hidden on its own background colour, and shows once its
+                // stylesheets have loaded and its fonts are in (3 s at the most).
+                const hold = '<style id="paint-hold">html{background:' + pageColour(html) + ' !important}body{opacity:0 !important}</style>'
+                    + '<script>(function () { function show() { var s = document.getElementById("paint-hold"); if (s) s.remove(); }'
+                    + ' setTimeout(show, 3000);'
+                    + ' addEventListener("DOMContentLoaded", function () {'
+                    + '  var links = [].slice.call(document.querySelectorAll("link[rel=stylesheet]"));'
+                    + '  Promise.all(links.map(function (l) { return l.sheet ? 0 : new Promise(function (r) { l.addEventListener("load", r); l.addEventListener("error", r); }); }))'
+                    + '   .then(function () { return document.fonts ? document.fonts.ready : 0; }).then(show, show);'
+                    + ' }); })();<\/script>';
+                let put = hold;
+                const bar = document.getElementById("passing-bar") || document.querySelector("header.site-bar");
+                if (bar) {
+                    const copy = frozen(bar);
+                    copy.id = "passing-copy";
+                    copy.style.zIndex = "800";
+                    // put up by the very first thing in the page's head, so it's there
+                    // before any script or stylesheet the page waits on
+                    put += '<script>(function () { var d = document.createElement("div"); d.innerHTML = '
+                        + JSON.stringify(copy.outerHTML).replace(/<\//g, "<\\/")
+                        + '; document.documentElement.appendChild(d.firstChild);'
+                        + ' addEventListener("load", function () { var c = document.getElementById("passing-copy"); if (c) c.remove(); }); })();<\/script>';
+                }
+                return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + put) : put + html;
+            }
+
+            const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            const $ = (id) => document.getElementById(id);
+
+
+            const doors = $("doors"), panel = $("panel");
+            const form = $("staticrypt-form"), input = $("staticrypt-password"), remember = $("staticrypt-remember");
+            const errorEl = $("gate-error"), eye = $("eye"), veil = $("veil");
+            let busy = false;
+
+            /* ---------- The doors: the hi-fi scene's own, just where its camera shows them ---------- */
+            // The hi-fi site starts behind stained glass doors built in its 3D
+            // scene (the apothecary's doors.js): plywood leaves glazed with the
+            // illustration's three panels, floral sidelights, a head beam. Its
+            // studio shot (studioShot in config.js, framed by frameScene in
+            // main.js) is a level camera square to them. img/gate/doors.jpg is a
+            // render from that camera's own position (a desktop screen's), wider
+            // and taller than the screen, so it has the scene's depth, shadows and
+            // carpet; it is placed here by the doors' plane with the same
+            // numbers, so the page and the site show the very same doors. While loading, each
+            // piece of glass lights up from clear to colour in its own time
+            // (img/gate/doors-order.png, rendered alongside, holds each piece's
+            // moment), drawn by a small WebGL layer; without WebGL the glass
+            // simply shows in colour.
+            const SHOT = { fov: 27.5, eye: 1.6, view: [-1.85, -0.06, 1.28, 2.43], keep: [-0.94, -0.02, 0.41, 2.43], aimZ: 0 };
+            // the picture's edges where it meets the doors' front (z 0.38), in the scene's metres
+            const PLATE = { z: 0.38, x0: -3.785, x1: 3.215, y0: -0.4, y1: 3.6 };
+            const DOORS = "/img/gate/doors.jpg", ORDER = "/img/gate/doors-order.png";
+            let fill = 0, doorsImg = null, orderImg = null, cover = null;
+
+            function layout() {
+                const W = innerWidth, H = innerHeight, tanH = Math.tan(SHOT.fov * Math.PI / 360);
+                const barFrac = Math.min(0.3, document.querySelector(".bar, .site-bar").offsetHeight / H);
+                const [x0, y0, x1, y1] = SHOT.view, [k0, j0, k1, j1] = SHOT.keep;
+                const a = W / H / (1 - barFrac);
+                const seen = Math.max(y1 - y0, j1 - j0, (k1 - k0) / a), w = seen * a;
+                const cx = Math.min(Math.max((x0 + x1) / 2, k1 - w / 2), k0 + w / 2);
+                const h = seen / (1 - barFrac), cy = y1 - seen / 2 + (h - seen) / 2, d = h / 2 / tanH;
+                const P = H / 2 / tanH;                              // the lens, in px
+                const horizon = H / 2 + (cy - SHOT.eye) / d * P;     // where eye height lands
+                const s = P / (d + SHOT.aimZ - PLATE.z);             // px per metre on the doors
+                const X = (x) => W / 2 + (x - cx) * s, Y = (y) => horizon - (y - SHOT.eye) * s;
+                return { W, H, X, Y, s, left: X(PLATE.x0), top: Y(PLATE.y1), pw: (PLATE.x1 - PLATE.x0) * s, ph: (PLATE.y1 - PLATE.y0) * s };
+            }
+            // The doors as markup, every style inline, so hi-fi can wear them as
+            // they are and open them: the whole picture (.gd-still), and over it
+            // the parts that move, each a window onto the same picture, cut at the
+            // leaves' edges in the scene (doors.js): the left leaves with their
+            // sidelights, the middle leaf, the right leaf with its sidelights, the
+            // head beam. Hi-fi slides them apart over its live shelf wall.
+            const PARTS = { left: [-3.4928, -0.7337, 0, 2.31], mid: [-0.7337, 0.1596, 0, 2.31], right: [0.1596, 2.9628, 0, 2.31], head: [-3.6928, 3.1628, 2.31, 2.81] };
+            function doorsHTML() {
+                const { W, H, X, Y, left, top, pw, ph } = layout();
+                const pic = (x, y) => `background:url(${DOORS}) ${left - x}px ${top - y}px/${pw}px ${ph}px no-repeat`;
+                const part = (name, [x0, x1, y0, y1]) => {
+                    const x = X(x0), y = Y(y1), w = X(x1) - x, h = Y(y0) - y;
+                    return `<div class="gd-${name}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${pic(x, y)};will-change:transform"></div>`;
+                };
+                // how far each part travels to clear the screen, for hi-fi's opening
+                const seam = X(PARTS.mid[1]), midW = seam - X(PARTS.mid[0]);
+                return `<div class="gate-backdrop" data-dl="${seam + 40}" data-dr="${W - seam + 40}" data-mw="${midW}" data-hh="${Y(PARTS.head[2]) + 40}" `
+                    + `style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;pointer-events:none;background:#d8c3a2">`
+                    + `<div class="gd-still" style="position:absolute;left:${left}px;top:${top}px;width:${pw}px;height:${ph}px;${pic(left, top)}"></div>`
+                    + part("mid", PARTS.mid) + part("left", PARTS.left) + part("right", PARTS.right) + part("head", PARTS.head) + `</div>`;
+            }
+
+            // The clear glass over the colour, piece by piece: where a piece's
+            // moment has come, the clear layer goes and its colour shows
+            function makeCover() {
+                const c = document.createElement("canvas");
+                c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+                const g = c.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+                if (!g) return null;
+                const sh = (type, src) => { const o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); return o; };
+                const prog = g.createProgram();
+                g.attachShader(prog, sh(g.VERTEX_SHADER,
+                    "attribute vec2 a; uniform vec4 r; varying vec2 v;" +
+                    "void main(){ v = a; vec2 p = r.xy + a * r.zw; gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0); }"));
+                g.attachShader(prog, sh(g.FRAGMENT_SHADER,
+                    "precision mediump float; varying vec2 v; uniform sampler2D col, ord; uniform float p;" +
+                    "void main(){ vec3 c = texture2D(col, v).rgb; float o = texture2D(ord, v).r;" +
+                    // clear glass: the colour taken out, a faint warmth left, a little paler
+                    " float l = dot(c, vec3(0.3, 0.59, 0.11)); vec3 cl = vec3(l * 1.02, l * 0.98, l * 0.9);" +
+                    " cl = (cl - 0.5) * 0.82 + 0.56;" +
+                    // the wood and frame (0 in the map) are never glass: always in colour
+                    " float a = o < 0.02 ? 0.0 : 1.0 - smoothstep(o, o + 0.04, p);" +
+                    " gl_FragColor = vec4(cl * a, a); }"));
+                g.linkProgram(prog);
+                if (!g.getProgramParameter(prog, g.LINK_STATUS)) return null;
+                g.useProgram(prog);
+                const buf = g.createBuffer();
+                g.bindBuffer(g.ARRAY_BUFFER, buf);
+                g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
+                const at = g.getAttribLocation(prog, "a");
+                g.enableVertexAttribArray(at);
+                g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
+                const tex = (img, unit, nearest) => {
+                    const t = g.createTexture();
+                    g.activeTexture(g.TEXTURE0 + unit);
+                    g.bindTexture(g.TEXTURE_2D, t);
+                    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+                    const f = nearest ? g.NEAREST : g.LINEAR;
+                    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, f);
+                    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, f);
+                    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+                    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+                };
+                tex(doorsImg, 0, false); tex(orderImg, 1, true);
+                g.uniform1i(g.getUniformLocation(prog, "col"), 0);
+                g.uniform1i(g.getUniformLocation(prog, "ord"), 1);
+                return { c, g, r: g.getUniformLocation(prog, "r"), p: g.getUniformLocation(prog, "p") };
+            }
+            function drawCover() {
+                if (!cover) return;
+                const { c, g } = cover, { W, H, left, top, pw, ph } = layout(), k = Math.min(window.devicePixelRatio || 1, 2);
+                if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
+                g.viewport(0, 0, c.width, c.height);
+                g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+                g.uniform4f(cover.r, left / W, top / H, pw / W, ph / H);
+                g.uniform1f(cover.p, fill * 1.06);
+                g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+            }
+            function hangDoors() {
+                doors.innerHTML = doorsHTML();
+                if (cover && fill < 1) { doors.appendChild(cover.c); drawCover(); }
+            }
+            const meter = $("meter"), meterPct = $("meter-pct");
+            function setMeter(p) {
+                meter.style.setProperty("--p", p.toFixed(3));
+                meterPct.textContent = Math.round(p * 100) + "%";
+            }
+            function setFill(p) {
+                fill = p;
+                setMeter(p);
+                drawCover();
+                if (p >= 1 && cover) { cover.c.remove(); cover = null; }   // all in colour: the picture alone from here
+            }
+            let resizing = 0;
+            addEventListener("resize", () => {
+                clearTimeout(resizing);
+                resizing = setTimeout(() => { if (doorsImg && !document.body.classList.contains("leaving")) hangDoors(); }, 150);
+            });
+
+            // Loading: first the doors' picture and its pieces' map (to have
+            // something to light), then the glass lights up exactly as fast as the
+            // hi-fi site behind it arrives: its page, three.js, the doors' glass
+            // and the wall's wood are fetched here (into the browser's cache, so
+            // going in doesn't wait for them), and each piece of glass glows as
+            // their bytes come in. Any other page has nothing more to fetch.
+            const HOME = /\/(index\.html)?$/.test(location.pathname);
+            function fetchSite() {
+                let fonts = 0;
+                (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fonts = 1; });
+                if (!HOME) return () => fonts;
+                // every file the scene loads, with its size (hifi/preload.json, written by build.sh)
+                const base = location.pathname.replace(/index\.html$/, "") + "hifi/";
+                let list = null, got = [], done = [];
+                const signal = (fetching = new AbortController()).signal;
+                fetch(base + "preload.json", { signal }).then((r) => r.json()).then((files) => {
+                    list = [[base, 30000], ...files.map(([u, n]) => [/^https?:/.test(u) ? u : base + u, n])];
+                    got = list.map(() => 0); done = list.map(() => false);
+                    list.forEach(async ([url], i) => {
+                        try {
+                            const res = await fetch(url, { mode: /^https?:/.test(url) ? "cors" : "same-origin", signal });
+                            const reader = res.body.getReader();
+                            for (;;) { const { done: end, value } = await reader.read(); if (end) break; got[i] += value.length; }
+                        } catch (e) {}
+                        done[i] = true;
+                    });
+                }).catch(() => { list = []; });
+                return () => {
+                    if (!list) return 0;
+                    if (!list.length) return fonts;
+                    let have = 0, all = 0;
+                    list.forEach(([, n], i) => { all += n; have += done[i] ? n : Math.min(got[i], n); });
+                    return (have / all) * 0.98 + fonts * 0.02;
+                };
+            }
+            /* ---------- The stage: hi-fi itself, built behind the doors ---------- */
+            // On the homepage the whole hi-fi scene starts now, before the
+            // password, in hifi/stage.html (an open copy of the hi-fi page): its
+            // 3D doors closed, its glass lighting up piece by piece as it loads.
+            // This picture of the doors stands in until the stage draws (same
+            // camera, same render), then steps aside; the password appears once
+            // the stage is built, and opens its doors. If the stage can't start
+            // (no WebGL, or nothing heard for a while), `fallback` takes over: the
+            // picture, and the way in through the hi-fi page.
+            let stage = null, fetching = null;
+            function openStage(fallback) {
+                const frame = document.createElement("iframe");
+                frame.id = "stage";
+                frame.title = "Chloe Ma, hi-fi portfolio";
+                frame.setAttribute("aria-hidden", "true");
+                frame.tabIndex = -1;
+                frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;pointer-events:none;background:#d8c3a2";
+                frame.src = location.pathname.replace(/index\.html$/, "") + "hifi/stage.html";
+                doors.before(frame);
+                const mine = stage = { frame, p: 0, ready: false, failed: false, opened: null };
+                let heard = false;
+                addEventListener("message", (e) => {
+                    if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data?.stage) return;
+                    heard = true;
+                    const m = e.data;
+                    if (m.stage === "progress") stage.p = m.p;
+                    else if (m.stage === "drawn") { doors.style.transition = "opacity 500ms ease"; doors.style.opacity = "0"; }
+                    else if (m.stage === "ready") stage.ready = true;
+                    else if (m.stage === "opened") stage.opened?.();
+                });
+                setTimeout(() => {
+                    if (heard || stage !== mine) return;   // (or a later stage, after a trip to lo-fi and back)
+                    stage.failed = true; frame.remove(); stage = null; doors.style.opacity = "";
+                    fallback();
+                }, 15000);
+                return () => (stage ? (stage.ready ? 1 : Math.min(0.99, stage.p)) : 0);
+            }
+
+            function load() {
+                const gen = run;
+                return new Promise((resolve) => {
+                    let shown = 0, last = 0, progress = () => 1, waiting = 2;
+                    const pics = {};
+                    const tick = (now) => {
+                        if (gen !== run) return;   // the doors were left for the lo-fi way in
+                        const dt = last ? (now - last) / 1000 : 0;
+                        last = now;
+                        const target = Math.min(1, progress());
+                        shown += (target - shown) * (still ? 1 : 1 - Math.exp(-dt * 6));
+                        if (target >= 1 && shown > 0.995) shown = 1;
+                        setFill(shown);
+                        doors.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
+                        if (shown >= 1) return resolve();
+                        requestAnimationFrame(tick);
+                    };
+                    const begin = () => {
+                        if (gen !== run) return;
+                        doorsImg = pics.doors || true; orderImg = pics.order || null;
+                        if (pics.doors && pics.order) { try { cover = makeCover(); } catch (e) { cover = null; } }
+                        hangDoors();
+                        if (!lofi) form.classList.add("loading");
+                        progress = HOME ? openStage(() => { progress = fetchSite(); }) : fetchSite();
+                        requestAnimationFrame(tick);
+                        // still well short after a while: offer the lo-fi way in
+                        if (HOME) setTimeout(() => { if (gen === run && fill < 0.9) $("slow").hidden = false; }, 6000);
+                    };
+                    for (const [key, src] of [["doors", DOORS], ["order", ORDER]]) {
+                        const img = new Image();
+                        img.onload = () => { pics[key] = img; if (--waiting === 0) begin(); };
+                        img.onerror = () => { if (--waiting === 0) begin(); };
+                        img.src = src;
+                    }
+                });
+            }
+
+            function showPassword() {
+                doors.removeAttribute("role");
+                form.removeAttribute("aria-hidden");
+                form.querySelectorAll("[tabindex='-1']").forEach((el) => el.removeAttribute("tabindex"));
+                form.classList.remove("loading");
+                form.classList.add("ready");
+                input.focus({ preventScroll: true });
+            }
+
+            /* ---------- Lo-fi: the dark way in ---------- */
+            // The switch in the bar picks the version before the password. Hi-fi
+            // (the default) is the doors above. Lo-fi, for when the 3D is slow or
+            // not wanted, stops loading it and plays the old dark intro instead
+            // (archive/loading-dark.html): stars, the illustration filling in,
+            // CHLOE MA flipping into place with flowers growing out of it, then
+            // the same password, which goes on to the lo-fi homepage.
+            // A new visit always starts on lo-fi (light and quick), whatever was
+            // picked last time; the switch flips between the two ways in, as
+            // often as wanted, each playing from its start. Going to hi-fi asks
+            // first, once a visit (the side quest card under the switch), since
+            // it is slower. (`run` counts the switches, so a way in that was
+            // left stops where it is.)
+            let lofi = true, run = 0;
+            const dark = $("dark"), illus = $("illus"), nameEl = $("name");
+            const markSwitch = () => document.querySelectorAll(".gate-switch button")
+                .forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.fi === "lofi") === lofi)));
+            markSwitch();
+            const quest = $("quest");
+            const questSeen = () => { try { return sessionStorage.getItem("portfolio.quest") === "1"; } catch (e) { return false; } };
+            const closeQuest = (back) => { if (quest.hidden) return; quest.hidden = true; if (back) document.querySelector('.gate-switch [data-fi="hifi"]').focus(); };
+            const switchTo = (want) => {
+                try { localStorage.setItem("portfolio.fi", want ? "lofi" : "hifi"); } catch (e) {}
+                if (want) goDark(); else goDoors();
+            };
+            document.querySelectorAll("#staticrypt_content [data-fi]").forEach((b) => b.addEventListener("click", (e) => {
+                const want = b.dataset.fi === "lofi";
+                if (busy || want === lofi) return closeQuest(false);
+                if (!want && !questSeen()) {
+                    e.stopPropagation();
+                    quest.hidden = !quest.hidden;
+                    if (!quest.hidden) quest.querySelector(".quest-go").focus();
+                    return;
+                }
+                closeQuest(false);
+                switchTo(want);
+            }));
+            quest.querySelector(".quest-go").addEventListener("click", () => {
+                try { sessionStorage.setItem("portfolio.quest", "1"); } catch (e) {}
+                closeQuest(false);
+                if (!busy && lofi) switchTo(false);
+            });
+            quest.querySelector(".quest-stay").addEventListener("click", () => closeQuest(true));
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeQuest(true); });
+            document.addEventListener("click", (e) => { if (!quest.hidden && !quest.contains(e.target)) closeQuest(false); });
+
+            function starSVG(size, colour) {
+                const p = (d) => `<path d="${d}" fill="${colour}"/>`;
+                return `<svg width="${size}" height="${size}" viewBox="0 0 72 72" fill="none" aria-hidden="true">` +
+                    p("M36 4C36 4 38.5 26 36 36C33.5 26 36 4 36 4Z") + p("M36 68C36 68 33.5 46 36 36C38.5 46 36 68 36 68Z") +
+                    p("M4 36C4 36 26 33.5 36 36C26 38.5 4 36 4 36Z") + p("M68 36C68 36 46 38.5 36 36C46 33.5 68 36 68 36Z") + `</svg>`;
+            }
+            // [top, left, size, colour, delay ms, duration ms]
+            const STARS = [
+                ["9%", "7%", 58, "rgba(155,140,248,0.95)", 0, 580],
+                ["14%", "78%", 34, "rgba(255,255,255,0.9)", 65, 495],
+                ["42%", "91%", 50, "rgba(6,182,212,0.85)", 115, 560],
+                ["6%", "48%", 18, "rgba(255,255,255,0.75)", 30, 425],
+                ["70%", "11%", 40, "rgba(255,255,255,0.85)", 85, 515],
+                ["63%", "68%", 26, "rgba(249,115,22,0.9)", 145, 450],
+                ["28%", "35%", 16, "rgba(255,255,255,0.65)", 70, 395],
+                ["88%", "83%", 46, "rgba(168,85,247,0.85)", 45, 540],
+                ["22%", "58%", 30, "rgba(255,255,255,0.8)", 105, 450],
+                ["80%", "42%", 20, "rgba(132,204,22,0.85)", 155, 415],
+                ["52%", "22%", 42, "rgba(255,255,255,0.85)", 125, 495],
+                ["4%", "90%", 22, "rgba(255,255,255,0.7)", 185, 430],
+                ["75%", "57%", 14, "rgba(6,182,212,0.7)", 20, 360],
+                ["36%", "82%", 36, "rgba(155,140,248,0.8)", 80, 470],
+            ];
+            function scatterStars() {
+                for (const [top, left, size, colour, delay, dur] of STARS) {
+                    const el = document.createElement("div");
+                    el.className = "spark";
+                    el.style.top = top;
+                    el.style.left = left;
+                    el.style.setProperty("--d", dur + "ms");
+                    el.innerHTML = starSVG(size, colour);
+                    dark.insertBefore(el, dark.firstChild);
+                    setTimeout(() => el.classList.add("on"), still ? 0 : delay);
+                }
+            }
+            // Three quick sparkles round the picture once it has filled
+            function popSparkles() {
+                if (still) return;
+                const art = illus.getBoundingClientRect();
+                [[0.86, 0.12, 54, "rgba(255,255,255,0.85)", 0], [0.78, 0.52, 32, "rgba(155,140,248,0.9)", 60], [0.52, 0.8, 22, "rgba(6,182,212,0.85)", 110]]
+                    .forEach(([fx, fy, size, colour, delay]) => setTimeout(() => {
+                        const el = document.createElement("div");
+                        el.className = "spark pop";
+                        el.style.left = art.left + art.width * fx - size / 2 + "px";
+                        el.style.top = art.top + art.height * fy - size / 2 + "px";
+                        el.innerHTML = starSVG(size, colour);
+                        dark.appendChild(el);
+                        setTimeout(() => el.remove(), 540);
+                    }, delay));
+            }
+
+            // The name, like a split-flap board: flaps start fast and slow down
+            // before each letter lands, and flowers grow from it (intro-garden.js)
+            const FLAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!$%&";
+            const flap = () => FLAPS[Math.floor(Math.random() * FLAPS.length)];
+            function flipName(garden) {
+                return new Promise((resolve) => {
+                    const letters = [];
+                    for (const ch of "CHLOE MA") {
+                        const span = document.createElement("span");
+                        span.className = ch === " " ? "sp" : "l";
+                        nameEl.appendChild(span);
+                        if (ch !== " ") letters.push([span, ch]);
+                    }
+                    if (still) {
+                        letters.forEach(([span, ch]) => { span.textContent = ch; span.classList.add("in"); });
+                        return resolve();
+                    }
+                    const CYCLES = 7, gap = (k) => 22 + 150 * Math.pow(k / CYCLES, 2.5);
+                    let settled = 0;
+                    letters.forEach(([span, ch], i) => {
+                        let cycle = 0;
+                        span.textContent = flap();
+                        const flipOnce = () => {
+                            if (++cycle < CYCLES) {
+                                span.textContent = flap();
+                                span.style.color = `rgba(155,140,248,${(0.15 + (cycle / CYCLES) * 0.55).toFixed(2)})`;
+                                setTimeout(flipOnce, gap(cycle));
+                            } else {
+                                span.textContent = ch;
+                                span.style.color = "";
+                                span.classList.add("in");
+                                if (garden) garden.grow(span);
+                                if (++settled === letters.length) resolve();
+                            }
+                        };
+                        setTimeout(flipOnce, i * 40);
+                    });
+                });
+            }
+
+            // The picture fills in left to right behind a wavy edge, as it and the
+            // fonts load, never faster than the name takes to flip into place
+            function fillTo(p, now) {
+                if (p >= 1) { illus.style.clipPath = "none"; return; }
+                const pts = ["0% 0%"], STEPS = 36, amp = 5 * (1 - p * p), t = now / 1000;
+                for (let i = 0; i <= STEPS; i++) {
+                    const wave = Math.sin((i / STEPS) * Math.PI * 5 - t * Math.PI * 2.6) * amp;
+                    pts.push(`${Math.min(110, p * 100 + wave).toFixed(2)}% ${((i / STEPS) * 100).toFixed(2)}%`);
+                }
+                pts.push("0% 100%");
+                illus.style.clipPath = `polygon(${pts.join(", ")})`;
+            }
+            // The picture fills as the lo-fi homepage's own files arrive (the page,
+            // its styles and scripts, the portrait and this picture), fetched here
+            // into the cache, so going in doesn't wait for them; nothing slows it
+            const LOFI_FILES = ["/", "/tokens.css", "/bar.css", "/shared.css", "/shared.js", "/img/home/Portrait.jpg", "/img/home/Growup_crop.png",
+                "https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"];
+            function fetchLofi() {
+                const got = LOFI_FILES.map(() => 0), size = LOFI_FILES.map(() => 0), done = LOFI_FILES.map(() => false);
+                let fonts = 0;
+                (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fonts = 1; });
+                LOFI_FILES.forEach(async (url, i) => {
+                    try {
+                        const res = await fetch(url, { mode: /^https?:/.test(url) ? "cors" : "same-origin" });
+                        size[i] = +res.headers.get("content-length") || 0;
+                        const reader = res.body.getReader();
+                        for (;;) { const { done: end, value } = await reader.read(); if (end) break; got[i] += value.length; }
+                    } catch (e) {}
+                    done[i] = true;
+                });
+                // each file counts the same, partly as its bytes come in
+                return () => LOFI_FILES.reduce((a, _, i) => a + (done[i] ? 1 : size[i] ? Math.min(got[i] / size[i], 0.95) : 0), 0) / LOFI_FILES.length * 0.97 + fonts * 0.03;
+            }
+            function fillIllus() {
+                const gen = run;
+                return new Promise((resolve) => {
+                    const progress = fetchLofi();
+                    let shown = 0, last = 0;
+                    illus.src = "/img/home/Growup_crop.png";   // public, so it loads before the password
+                    const tick = (now) => {
+                        if (gen !== run) return resolve();
+                        const dt = last ? (now - last) / 1000 : 0;
+                        last = now;
+                        const target = illus.complete ? progress() : Math.min(progress(), 0.1);
+                        shown += (target - shown) * (still ? 1 : 1 - Math.exp(-dt * 8));
+                        if (target >= 1 && shown > 0.995) shown = 1;
+                        fillTo(shown, now);
+                        setMeter(shown);
+                        if (shown >= 1) { popSparkles(); return resolve(); }
+                        requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                });
+            }
+            const loadGarden = () => window.introGarden ? Promise.resolve() : new Promise((res) => {
+                const s = document.createElement("script");
+                s.src = "/intro-garden.js";
+                s.onload = s.onerror = res;
+                document.head.appendChild(s);
+                setTimeout(res, 1500);
+            });
+
+            // The password goes back to loading (the meter) while a way in plays
+            function hidePassword() {
+                errorEl.textContent = "";
+                form.classList.remove("ready");
+                form.classList.add("loading");
+            }
+            // The dark sheet as it was before it last played
+            function clearDark() {
+                dark.querySelectorAll(".spark, canvas").forEach((el) => el.remove());
+                nameEl.replaceChildren();
+                illus.style.clipPath = "";
+            }
+
+            async function goDark() {
+                const gen = ++run;
+                lofi = true;
+                markSwitch();
+                // nothing more of the 3D site: its stage and downloads stop here
+                if (stage) { stage.frame.remove(); stage = null; }
+                fetching?.abort();
+                $("slow").hidden = true;
+                clearDark();
+                document.body.classList.add("lofi");
+                dark.classList.remove("hidden");
+                $("dark-left").appendChild(panel);
+                hidePassword();
+                setMeter(0);
+                scatterStars();
+                await loadGarden();
+                if (gen !== run) return;
+                const garden = window.introGarden ? window.introGarden(dark, { reach: 1.4 }) : null;
+                await Promise.all([fillIllus(), flipName(garden)]);
+                // let the last flowers open, but don't keep anyone waiting on them
+                await wait(still ? 0 : Math.min(garden ? garden.remaining() : 0, 500) + 100);
+                if (gen !== run) return;
+                showPassword();
+            }
+
+            // Hi-fi: the doors, loading from the start (on the homepage the 3D
+            // stage builds again behind them, mostly from the browser's cache)
+            async function goDoors() {
+                const gen = ++run;
+                if (lofi) {
+                    lofi = false;
+                    markSwitch();
+                    document.body.classList.remove("lofi");
+                    dark.classList.add("hidden");
+                    clearDark();
+                    $("gate").appendChild(panel);
+                    hidePassword();
+                    doors.style.opacity = "";
+                    doors.setAttribute("role", "progressbar");
+                    if (doorsImg) hangDoors();
+                }
+                setFill(0);
+                await load();
+                if (gen !== run) return;
+                await wait(still ? 0 : 250);
+                if (gen !== run) return;
+                showPassword();
+            }
+
+            /* ---------- Going in ---------- */
+            // The homepage (index.html carries the marker) opens on the hi-fi
+            // site from here, unless Lo-fi was picked in the bar.
+            function toHifi(html) { return !lofi && html.includes("/*hifi-first*/"); }
+            // The colour the next page opens on, so the last moment fades into it
+            // (a colour named by a token, as the lo-fi pages do with var(--c-warm),
+            // is read from tokens.css, which this page loads; the values here are
+            // its fallback when that hasn't arrived)
+            const TOKEN_COLOURS = { "--c-warm": "#EAE0D1", "--c-paper": "#ffffff", "--c-night": "#161412" };
+            function pageColour(html) {
+                const m = html.match(/body\s*\{[^}]*?background(?:-color)?\s*:\s*(#[0-9a-f]{3,8}|var\(\s*(--[\w-]+))/i);
+                if (!m) return "#ffffff";
+                if (!m[2]) return m[1];
+                return getComputedStyle(document.documentElement).getPropertyValue(m[2]).trim() || TOKEN_COLOURS[m[2]] || "#ffffff";
+            }
+
+            input.addEventListener("input", () => { errorEl.textContent = ""; });
+
+            eye.addEventListener("click", () => {
+                const show = input.type === "password";
+                input.type = show ? "text" : "password";
+                eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+                eye.setAttribute("aria-pressed", String(show));
+                input.focus();
+            });
+
+            panel.addEventListener("animationend", () => panel.classList.remove("shake"));
+
+            // Moving between pages (a remembered password): the sheet shows the
+            // site's bar (see the script above) until the page unlocks.
+            const opening = async function () {
+                const { isSuccessful } = await staticrypt.handleDecryptOnLoad();
+                if (!isSuccessful) {
+                    // the remembered password had run out: back to the way in
+                    document.documentElement.classList.remove("passing");
+                    $("passing-bar")?.remove();
+                    $("staticrypt_loading").classList.add("hidden");
+                    $("staticrypt_content").classList.remove("hidden");
+                    goDark();
+                }
+            };
+            // (not any sooner: written before load, the page comes out cut short)
+            window.onload = opening;
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                if (busy || !form.classList.contains("ready")) return;
+
+                const password = input.value;
+                if (!password) {
+                    errorEl.textContent = "Type the password first.";
+                    input.focus();
+                    return;
+                }
+
+                busy = true;
+                holdPage = true;
+                // answer at once: the field steps back while the password is
+                // checked (that check is slow on purpose; it's what keeps the site locked)
+                panel.classList.add("checking");
+                await wait(40);   // a moment for the fade to begin before the slow check holds the page
+                const { isSuccessful } = await staticrypt.handleDecryptionOfPage(password, remember.checked);
+
+                if (!isSuccessful) {
+                    holdPage = false;
+                    panel.classList.remove("checking");
+                    panel.classList.add("shake");
+                    errorEl.textContent = "That's not the password. Check the spelling; capitals count.";
+                    input.select();
+                    busy = false;
+                    return;
+                }
+
+                // in for the rest of this browser session (see the head)
+                document.cookie = "pf_in=1; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+                document.documentElement.style.overflow = "hidden";
+                document.body.classList.add("leaving");
+                if (stage?.ready && toHifi(pendingPage)) {
+                    // The stage is hi-fi, already built behind the doors: they open
+                    // in place, its own top bar takes over, and the address becomes
+                    // the hi-fi page's.
+                    const siteBar = window.gateSiteBar("hifi", true);
+                    document.querySelector(".bar").replaceWith(siteBar);
+                    stage.opened = () => {
+                        siteBar.remove();
+                        stage.frame.style.pointerEvents = "auto";
+                        stage.frame.removeAttribute("aria-hidden");
+                        stage.frame.tabIndex = 0;
+                        stage.frame.focus();
+                        $("panel")?.remove();
+                        const hifi = location.pathname.replace(/index\.html$/, "") + "hifi/";
+                        try { history.replaceState(null, "", hifi); localStorage.setItem("portfolio.fi", "hifi"); } catch (e) {}
+                        document.title = "Chloe Ma · Hi-fi portfolio";
+                    };
+                    stage.frame.contentWindow.postMessage({ stage: "open" }, location.origin);
+                    // (if the doors haven't said they're open well after their slide, go in the usual way)
+                    setTimeout(() => { if (stage.frame.style.pointerEvents !== "auto") location.replace("hifi/"); }, 6000);
+                    return;
+                }
+                if (toHifi(pendingPage)) {
+                    // Hi-fi opens behind these same closed doors (its loading
+                    // screen wears this picture of them until its own 3D doors are
+                    // ready, then they slide apart onto the shelf wall). The top
+                    // bar turns into the site's own.
+                    // the doors go with a copy of the site's top bar, styled inline,
+                    // inside the same overlay: the bar is anchored above them at
+                    // every moment, on every page they're shown on
+                    const siteBar = window.gateSiteBar("hifi", true);
+                    document.querySelector(".bar").replaceWith(siteBar);
+                    const barCopy = frozen(siteBar);
+                    barCopy.removeAttribute("id"); barCopy.style.zIndex = "2";
+                    try { sessionStorage.setItem("portfolio.enter", doorsHTML() + barCopy.outerHTML); } catch (e) {}
+                    return location.replace("hifi/");
+                }
+                // every other way in (lo-fi too): a fade into the page's own colour
+                if (!still) {
+                    veil.style.background = pageColour(pendingPage);
+                    veil.classList.add("on");
+                    await wait(400);
+                }
+                document.write(carryBar(pendingPage));
+                document.close();
+            });
+          })();
+        </script>
+    </body>
 </html>
