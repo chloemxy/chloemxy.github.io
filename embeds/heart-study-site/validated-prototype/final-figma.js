@@ -54,6 +54,20 @@
     '#pt .fg-seg span.is-on { background: #fff; color: var(--purple, #0F766E); font-weight: 600; }',
     '#pt .fg-tag { display: block; width: max-content; margin-top: 2px; padding: 1px 6px; border-radius: 99px; background: var(--lavender-soft, #E6F4F1); color: var(--purple, #0F766E); font-size: 8px; }',
     '#pt .fg-trhd { margin-bottom: 4px; }',
+    /* Community and Study team */
+    '#pt .fg-mod { color: var(--purple) !important; font-weight: 600 !important; }',
+    '#pt .fg-teamchip { margin-left: auto; white-space: nowrap; flex: none; display: inline-flex !important; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #F0F0F2; color: var(--ink) !important; cursor: pointer; }',
+    '#pt .fg-teamchip svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; }',
+    '#pt .fg-adv { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--lavender-soft); color: var(--ink-2); }',
+    '#pt .fg-adv i svg { width: 13px; height: 13px; fill: none; stroke: var(--purple); stroke-width: 1.8; display: block; margin-top: 1px; }',
+    '#pt .fg-adv u { color: var(--purple); cursor: pointer; }',
+    '#pt#pt .fg-ans { background: #E3F4E6 !important; color: #2E7D32 !important; padding: 1px 8px !important; border-radius: 99px !important; }',
+    '#pt .fg-tm__k { margin: 6px 0 6px; } #pt#pt .fg-tm__k { font-size: 12px !important; font-weight: 600 !important; color: var(--ink); }',
+    '#pt#pt .fg-team-scr .j-co { margin: 0 0 4px !important; }',
+    '#pt#pt .fg-team-scr .fg-tm__k { margin: 8px 0 2px !important; }',
+    '#pt#pt .fg-msg--fill { background: var(--purple) !important; color: #fff !important; border-color: var(--purple) !important; }',
+    '#pt#pt .fg-msg--fill svg { stroke: #fff !important; }',
+    '#pt .fg-tm__r .j-chev { margin-left: auto; }',
     /* Rewards: the filled points card, Days completed, More */
     '#pt .fg-pc { margin: 0 0 2px; padding: 12px 12px 10px; border-radius: 12px; background: var(--purple); color: #fff; cursor: pointer; }',
     '#pt .fg-pc--pg { cursor: default; margin-bottom: 0; border-radius: 12px 12px 0 0; }',
@@ -77,7 +91,7 @@
     '#pt#pt .fg-more { margin-top: 6px !important; }',
     '#pt#pt .fg-more__k, #pt#pt .fg-ps__k, #pt#pt .fg-dd__h { font-size: 12px !important; font-weight: 600 !important; line-height: 1.25 !important; }',
     '#pt .fg-more__k { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }',
-    '#pt .fg-ref { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; padding: 9px 10px; border-radius: 10px; background: var(--lavender-soft); cursor: pointer; }',
+    '#pt .fg-ref { display: flex; align-items: flex-start; gap: 8px; margin: 4px -10px 0; padding: 9px 10px; border-radius: 10px; background: var(--lavender-soft); cursor: pointer; }',
     '#pt .fg-ref > i svg { width: 16px; height: 16px; display: block; } #pt .fg-ref > .j-chev { margin-top: 3px; }',
     '#pt .fg-ref span { flex: 1; display: flex; flex-direction: column; gap: 2px; }',
     '#pt .fg-ref b { font-size: 9.5px; font-weight: 600; color: var(--ink); } #pt .fg-ref em { font-style: normal; font-size: 8.5px; line-height: 1.4; color: var(--ink-2); }',
@@ -558,6 +572,41 @@
     box.remove();
   }
 
+  /* 27 Community: a not-medical-advice note that links to the study team,
+     "Answered by the study group", replies as words, a Study team chip in
+     place of View all */
+  var CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17h0A1.5 1.5 0 0 1 3 15.5v-10A1.5 1.5 0 0 1 4.5 4z"/></svg>';
+  var INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6"/></svg>';
+  function community(c) {
+    var tabs = c.querySelector('.j-cm__tabs');
+    if (!tabs || c.querySelector('.fg-adv')) return;
+    var mod = c.querySelector('.u-nav > span:last-child'); if (mod) mod.classList.add('fg-mod');
+    var inf = c.querySelector('.u-nav .j-info'); if (inf) inf.remove();
+    var all = tabs.querySelector('b');
+    if (all) all.replaceWith(el('<b class="fg-teamchip" role="button" data-tap="view:fg-team">' + CHAT + 'Study team</b>'));
+    tabs.after(el('<p class="fg-adv"><i aria-hidden="true">' + INFO + '</i><span>Participants share their experience, not medical advice. For health questions, <u role="button" data-tap="view:fg-team">message the study cardiologist</u>.</span></p>'));
+    [].forEach.call(c.querySelectorAll('.j-post__f'), function (f) {
+      [].forEach.call(f.children, function (s) {
+        var t = s.textContent.trim();
+        if (/^💬\s*\d+/.test(t)) s.textContent = t.replace(/^💬\s*(\d+)/, '$1 replies');
+        if (s.classList.contains('j-post__team')) { s.textContent = 'Answered by the study group'; s.classList.add('fg-ans'); }
+      });
+    });
+  }
+  /* 27b Study team: who to reach, then support */
+  function teamScreen() {
+    if (typeof UI2 === 'undefined' || typeof scr2 !== 'function' || typeof groupCard !== 'function') return;
+    var cut = function (h) { return h.replace(/<div class="j-cop">[\s\S]*$/, ''); };
+    var dr = cut(drCard()).replace('<div class="j-co j-co--help">', '<div class="j-co j-co--help fg-dr">').replace('<em>Study cardiologist</em>', '<em>Dr. Maya Okafor</em><em>Health questions</em>').replace('<b>Dr. Maya Okafor</b>', '<b>Study cardiologist</b>');
+    var grp = cut(groupCard()).replace('j-co__msg"', 'j-co__msg fg-msg--fill"');
+    UI2['fg-team'] = scr2('<div class="u-back" data-tap="view:v2-3-community">‹ Community</div>' + nav('Study team') +
+      '<p class="fg-tm__k">Reach a person</p>' + grp + dr +
+      '<p class="fg-tm__k">Support</p>' +
+      '<div class="j-lrow fg-tm__r" data-tap="sheet:help3"><i>' + (typeof mHelp !== 'undefined' ? mHelp : '') + '</i><span>Common questions</span>' + CHEVR + '</div>' +
+      '<div class="j-lrow fg-tm__r" data-tap="view:ts-1"><i>' + (typeof cBand !== 'undefined' ? cBand : '') + '</i><span>Bracelet not syncing</span>' + CHEVR + '</div>', 'community', 'fg-team-scr');
+  }
+  try { teamScreen(); } catch (e) {}
+
   window.ptScreen = function (id, html) {
     html = prev(id, html);
     if (typeof html !== 'string') return html;
@@ -573,6 +622,7 @@
     if (html.indexOf('j-lib__pts') >= 0) html = edit(html, hub);
     if (html.indexOf('j-sk__n') >= 0) html = edit(html, streak);
     if (html.indexOf('j-pts__top') >= 0) html = edit(html, points);
+    if (html.indexOf('j-cm__tabs') >= 0) html = edit(html, community);
     if (/^tr-/.test(base)) html = edit(html, trHead);
     if (base === 'tr-bp') html = edit(html, bpTrend);
     return html;
