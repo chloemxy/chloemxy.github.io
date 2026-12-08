@@ -27,10 +27,10 @@
 
   var labB = document.createElement('p');
   labB.className = 'td-lab td-lab--b';
-  labB.innerHTML = 'Before <em>current v02</em>';
+  labB.innerHTML = 'Before <em>Prototype v03</em>';
   var twin = document.createElement('div');
   twin.className = 'td-twin pr';
-  twin.innerHTML = '<p class="td-lab">After <em>Heart Study theme</em></p><div class="cn-ph pt__phone td-ph" aria-hidden="true"></div>';
+  twin.innerHTML = '<p class="td-lab">After <em>R1 interviews</em></p><div class="cn-ph pt__phone td-ph" aria-hidden="true"></div>';
   var tph = twin.querySelector('.td-ph');
 
   var bodyOf = function (root) { return root.querySelector('.u-body'); };
@@ -52,7 +52,7 @@
   cmpTwin.className = 'td-cmp pr';
   var cmpLab = document.createElement('p');
   cmpLab.className = 'td-lab td-lab--cmp';
-  cmpLab.innerHTML = 'Before <em>current v02</em>';
+  cmpLab.innerHTML = 'Before <em>Prototype v03</em>';
   function compareRow() {
     var box = document.getElementById('pt-cmp');
     var on = wanted() && dlg.classList.contains('is-compare') && box && box.innerHTML;
@@ -60,7 +60,7 @@
     if (!on) { cmpTwin.remove(); cmpLab.remove(); return; }
     if (cmpTwin.previousElementSibling !== box) { box.before(cmpLab); box.after(cmpTwin); }
     if (window.tsApply) window.tsApply(box, 'before');
-    cmpTwin.innerHTML = '<p class="td-lab">After <em>Heart Study theme</em></p><div class="pt__cmp">' + box.innerHTML + '</div>';
+    cmpTwin.innerHTML = '<p class="td-lab">After <em>R1 interviews</em></p><div class="pt__cmp">' + box.innerHTML + '</div>';
     cmpTwin.querySelectorAll('.pt__phone').forEach(function (ph) { if (window.prTransform) window.prTransform(ph); });
     fitCompare();
     setTimeout(fitCompare, 120);   /* again once fit() has sized the modal */
@@ -491,7 +491,7 @@
     dlg.classList.toggle('td-hide-before', hidden);
     btn.textContent = hidden ? 'Show before' : 'Hide before';
     btn.setAttribute('aria-pressed', String(hidden));
-    btn.title = hidden ? 'Show the current v02 screens beside the Heart Study theme' : 'Show only the Heart Study theme';
+    btn.title = hidden ? 'Show prototype v03 beside the version after R1 interviews' : 'Show only the version after R1 interviews';
     /* let the modal re-size its phones for one column or two */
     window.dispatchEvent(new Event('resize'));
     setTimeout(fitCompare, 60);
