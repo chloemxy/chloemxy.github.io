@@ -18,8 +18,8 @@
 // hangs in the slot itself, not on the tray.
 
 import * as THREE from 'three';
-import { Kit, jar } from './cabinet.js?v=20261209003710';
-import { makeMaterials, weather, mossMaterial, brushedBrass, whiteMarble, woodFinish, painted, knottyPine } from './materials.js?v=20261209003710';
+import { Kit, jar } from './cabinet.js?v=20261209004221';
+import { makeMaterials, weather, mossMaterial, brushedBrass, whiteMarble, woodFinish, painted, knottyPine } from './materials.js?v=20261209004221';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TILE = 0.45;
