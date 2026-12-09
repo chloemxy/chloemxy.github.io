@@ -1,36 +1,36 @@
 import * as THREE from 'three';
-import { CONFIG } from './config.js?v=20261209115641';
-import { herbs, binContents, curios, jars } from './content.js?v=20261209115641';
-import { loadFonts, loadGrain } from './paint.js?v=20261209115641';
-import { HerbDrawer, setAnisotropy } from './items.js?v=20261209115641';
-import { buildCabinet } from './cabinet.js?v=20261209115641';
-import { Reader } from './reader.js?v=20261209115641';
-import { Bin } from './bins.js?v=20261209115641';
-import { projects, GROUPS } from './portfolio.js?v=20261209115641';
-import { woodSheet } from './materials.js?v=20261209115641';
-import { GRAINS } from './woodGrains.js?v=20261209115641';
-import { buildBinCabinet } from './bincabinet.js?v=20261209115641';
-import { BinReader } from './binReader.js?v=20261209115641';
+import { CONFIG } from './config.js?v=20261209121917';
+import { herbs, binContents, curios, jars } from './content.js?v=20261209121917';
+import { loadFonts, loadGrain } from './paint.js?v=20261209121917';
+import { HerbDrawer, setAnisotropy } from './items.js?v=20261209121917';
+import { buildCabinet } from './cabinet.js?v=20261209121917';
+import { Reader } from './reader.js?v=20261209121917';
+import { Bin } from './bins.js?v=20261209121917';
+import { projects, GROUPS } from './portfolio.js?v=20261209121917';
+import { woodSheet } from './materials.js?v=20261209121917';
+import { GRAINS } from './woodGrains.js?v=20261209121917';
+import { buildBinCabinet } from './bincabinet.js?v=20261209121917';
+import { BinReader } from './binReader.js?v=20261209121917';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { setMaterialAnisotropy, loadScans } from './materials.js?v=20261209115641';
-import { makePost } from './post.js?v=20261209115641';
-import { daySky } from './sky.js?v=20261209115641';
-import { meadow, cloudShadowAt } from './meadow.js?v=20261209115641';
-import { videoBackdrop, shadowCatcher } from './videoBackdrop.js?v=20261209115641';
-import { cabin } from './cabin.js?v=20261209115641';
-import { apothecaryWall } from './apothecaryWall.js?v=20261209115641';
-import { shelfWall } from './shelfWall.js?v=20261209115641';
-import { printFinder, PrintReader } from './printFinder.js?v=20261209115641';
-import { fillDrawers } from './drawerProps.js?v=20261209115641';
-import { zenGarden } from './zenGarden.js?v=20261209115641';
-import { plantedGarden } from './plantedGarden.js?v=20261209115641';
-import { carpet } from './carpet.js?v=20261209115641';
-import { glassDoors } from './doors.js?v=20261209115641';
-import { plantsMayLoad } from './plantModels.js?v=20261209115641';
-import { finishMats } from './bincabinet.js?v=20261209115641';
+import { setMaterialAnisotropy, loadScans } from './materials.js?v=20261209121917';
+import { makePost } from './post.js?v=20261209121917';
+import { daySky } from './sky.js?v=20261209121917';
+import { meadow, cloudShadowAt } from './meadow.js?v=20261209121917';
+import { videoBackdrop, shadowCatcher } from './videoBackdrop.js?v=20261209121917';
+import { cabin } from './cabin.js?v=20261209121917';
+import { apothecaryWall } from './apothecaryWall.js?v=20261209121917';
+import { shelfWall } from './shelfWall.js?v=20261209121917';
+import { printFinder, PrintReader } from './printFinder.js?v=20261209121917';
+import { fillDrawers } from './drawerProps.js?v=20261209121917';
+import { zenGarden } from './zenGarden.js?v=20261209121917';
+import { plantedGarden } from './plantedGarden.js?v=20261209121917';
+import { carpet } from './carpet.js?v=20261209121917';
+import { glassDoors } from './doors.js?v=20261209121917';
+import { plantsMayLoad } from './plantModels.js?v=20261209121917';
+import { finishMats } from './bincabinet.js?v=20261209121917';
 
-import { renderScale } from './post.js?v=20261209115641';
-import { loader, nextFrame, breathe } from './loader.js?v=20261209115641';
+import { renderScale } from './post.js?v=20261209121917';
+import { loader, nextFrame, breathe } from './loader.js?v=20261209121917';
 const canvas = document.getElementById('scene');
 const loading = document.getElementById('loading');
 
@@ -376,7 +376,7 @@ async function start() {
   await nextFrame();
   window.cabinet = { scene, camera, renderer, reader, post, design, film: setup.film, doors: setup.doors }; // handy in the devtools console
   // ?tune: the lighting tuner, a panel of sliders over the room (lightTuner.js); nothing loads without it
-  if (new URLSearchParams(location.search).has('tune')) import('./lightTuner.js?v=20261209115641').then((m) => m.lightTuner(window.cabinet)).catch((e) => console.error('lighting tuner:', e));
+  if (new URLSearchParams(location.search).has('tune')) import('./lightTuner.js?v=20261209121917').then((m) => m.lightTuner(window.cabinet)).catch((e) => console.error('lighting tuner:', e));
 
   focus.updateWorldMatrix(true, true);
   const viewDir = new THREE.Vector3(

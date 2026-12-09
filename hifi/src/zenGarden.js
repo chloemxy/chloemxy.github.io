@@ -6,7 +6,7 @@
 // the furrows catch the low sun.
 
 import * as THREE from 'three';
-import { mossMaterial } from './materials.js?v=20261209115641';
+import { mossMaterial } from './materials.js?v=20261209121917';
 
 function seeded(seed) {
   let s = seed >>> 0 || 1;
