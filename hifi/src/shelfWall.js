@@ -11,13 +11,13 @@
 // are built into. The shelving's face is at z = 0, its back at -DEPTH.
 
 import * as THREE from 'three';
-import { Kit } from './cabinet.js?v=20261209101153';
-import { BIN } from './bincabinet.js?v=20261209101153';
-import { signPieces, plaqueFace, castPlaque, platePlaque, stylePlaque, paintedPlaque, PLAQUE_KINDS } from './signs.js?v=20261209101153';
-import { woodSheet, limestoneMap, pearlTileMap, zelligeMaps, brushedBrass } from './materials.js?v=20261209101153';
-import { breathe } from './loader.js?v=20261209101153';
+import { Kit } from './cabinet.js?v=20261209114203';
+import { BIN } from './bincabinet.js?v=20261209114203';
+import { signPieces, plaqueFace, castPlaque, platePlaque, stylePlaque, paintedPlaque, PLAQUE_KINDS } from './signs.js?v=20261209114203';
+import { woodSheet, limestoneMap, pearlTileMap, zelligeMaps, brushedBrass } from './materials.js?v=20261209114203';
+import { breathe } from './loader.js?v=20261209114203';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { PLANT_MODELS, placePlant } from './plantModels.js?v=20261209101153';
+import { PLANT_MODELS, placePlant } from './plantModels.js?v=20261209114203';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
