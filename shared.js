@@ -104,11 +104,13 @@ function buildBar({ home, version } = {}) {
       <a href="resume.html" class="site-bar__link" aria-label="Resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 9h2"/></svg><span>Resume</span></a>
     </div>
     <span class="site-bar__mark site-bar__mark--end" aria-hidden="true">MA</span>
+    <p class="site-bar__pw">bychloema.com <b>pw: hichloe</b></p><!-- TEMPORARY: remove with its block in bar.css and the pw-open line below -->
   `;
 
   document.getElementById('passing-copy')?.remove();   // the password page's copy, shown until now
   document.body.prepend(bar);   // bar first in the DOM
   document.body.classList.add('has-bar');       // pages start below the bar (shared.css)
+  bar.querySelector('.site-bar__mark--end').addEventListener('click', () => bar.classList.toggle('pw-open')); // TEMPORARY: taps on phones show the password pill
 
   // Mark the current version. Run again when the browser restores this page
   // from its back/forward cache, since the visitor may have switched since.
