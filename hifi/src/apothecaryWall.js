@@ -9,10 +9,10 @@
 // It is scenery: only the bins open. The wall's face is flush with theirs.
 
 import * as THREE from 'three';
-import { Kit, jar } from './cabinet.js?v=20261209114203';
-import { makeCurio } from './trinkets.js?v=20261209114203';
-import { herbs } from './content.js?v=20261209114203';
-import { paintLabel } from './paint.js?v=20261209114203';
+import { Kit, jar } from './cabinet.js?v=20261209115311';
+import { makeCurio } from './trinkets.js?v=20261209115311';
+import { herbs } from './content.js?v=20261209115311';
+import { paintLabel } from './paint.js?v=20261209115311';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
