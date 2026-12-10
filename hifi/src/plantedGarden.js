@@ -9,7 +9,7 @@
 // blade by blade.
 
 import * as THREE from 'three';
-import { rock } from './zenGarden.js?v=20261209135210';
+import { rock } from './zenGarden.js?v=20261210134337';
 
 const TAU = Math.PI * 2;
 
